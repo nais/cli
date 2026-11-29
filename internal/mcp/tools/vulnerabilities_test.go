@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"reflect"
 	"strings"
 	"testing"
@@ -117,9 +118,7 @@ func findingReportTestFinding(workload map[string]any, identifier, purl string, 
 
 func findingReportTestPage(workload map[string]any, nodes []any, next bool, cursor *string) map[string]any {
 	parent := make(map[string]any)
-	for key, value := range workload {
-		parent[key] = value
-	}
+	maps.Copy(parent, workload)
 	parent["vulnerabilityFindings"] = reportTestConnection(nodes, next, cursor)
 	return map[string]any{"team": map[string]any{"environment": map[string]any{strings.ToLower(parent["__typename"].(string)): parent}}}
 }
