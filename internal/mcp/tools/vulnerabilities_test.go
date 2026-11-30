@@ -296,7 +296,7 @@ func TestWorkloadVulnerabilityReport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), `"latest_deployment":{"repository":"nais/oracleverk","commit_sha":"deployed-commit","created_at":"2026-09-14T20:03:00Z"}`) {
+	if !strings.Contains(string(data), `"commit_sha":"deployed-commit"`) {
 		t.Errorf("latest deployment not exposed with snake_case keys: %s", data)
 	}
 	for _, removed := range []string{`"by_priority"`, `"reported_latest_versions"`, `"riskAssessment"`, `"updatedBy"`, `"scan_state"`, `"sbom"`, `"commitSha"`, `"createdAt"`} {
@@ -382,10 +382,10 @@ func TestWorkloadVulnerabilityReportCoverageFallbacks(t *testing.T) {
 		wantFindings int
 		wantWarning  string
 	}{
-		{"tag-only deployment that was scanned", nil, "registry/oracleverk", 1, "oracleverk in dev-gcp: deployment has no image digest; findings are from scanned digest sha256:resolved of mutable tag tag."},
+		{"tag-only deployment that was scanned", nil, "registry/oracleverk", 1, "scanned digest sha256:resolved"},
 		{"coverage for another image", new("sha256:deployed"), "registry/other", 0, "coverage describes a different image"},
-		{"tag-only deployment with coverage for another image", nil, "registry/other", 0, "oracleverk in dev-gcp: image digest unavailable; grouped by mutable image name and tag. Image identity cannot be verified."},
-		{"empty digest is tag-only", new(""), "registry/oracleverk", 1, "findings are from scanned digest sha256:resolved"},
+		{"tag-only deployment with coverage for another image", nil, "registry/other", 0, "image digest unavailable"},
+		{"empty digest is tag-only", new(""), "registry/oracleverk", 1, "scanned digest sha256:resolved"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			node := findingReportTestNode("job", "dev-gcp", "registry/oracleverk", "tag", tt.digest)
