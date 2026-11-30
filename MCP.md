@@ -128,6 +128,23 @@ The report accepts `severities`, `package` (PURL or package key), `package_type`
 package summaries and details, not scan coverage. `labels` accepts `KEY=VALUE`
 strings and narrows the selected workloads. All labels must match.
 
+Each workload's `overview.facets` contains `counts_by_severity`,
+`fixable_findings`, `known_exploited_findings` and `package_types` (`value`/`count`).
+These count workload/package/vulnerability occurrences over the full filtered
+selection, regardless of pagination or `include_details`. They use the same
+filters as the overview, including suppression and the selected `package_type`.
+Existing `overview.counts_by_severity` still counts unique vulnerabilities.
+Facets are workload scoped, not deduplicated across workloads sharing an image.
+The status tool does not fetch facets.
+
+CLI `vulns summary` includes finding facets alongside unique counts.
+`vulns list summary` uses the finding-based table without an extra flag.
+JSON includes unique vulnerability counts and a separate `facets` object.
+With `--package` or `--package-type`, the workload table hides rows with zero
+matching findings. Without a package filter, it still shows all workloads.
+JSON retains all selected workloads and their scan coverage.
+`list all` and `search` JSON are unchanged.
+
 Compare deployed versions with the current source and build configuration before
 upgrading: source may already be fixed and only need a rebuild/deploy. Latest
 deployment metadata is not proof of the scanned image's source commit. A complete

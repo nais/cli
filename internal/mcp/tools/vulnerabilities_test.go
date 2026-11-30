@@ -15,27 +15,30 @@ import (
 )
 
 type reportTestVariables struct {
-	Team         string           `json:"team"`
-	Name         string           `json:"name"`
-	Environment  string           `json:"environment"`
-	Environments []string         `json:"environments"`
-	Labels       []map[string]any `json:"labels"`
-	After        *string          `json:"after"`
-	Applications bool             `json:"applications"`
-	Jobs         bool             `json:"jobs"`
-	Overview     bool             `json:"overview"`
-	Filter       struct {
-		Suppressed         string   `json:"suppressed"`
-		Severities         []string `json:"severities"`
-		Package            *string  `json:"package"`
-		PackageType        *string  `json:"packageType"`
-		OnlyWithFix        *bool    `json:"onlyWithFix"`
-		OnlyKnownExploited *bool    `json:"onlyKnownExploited"`
-	} `json:"filter"`
-	Order struct {
+	Team          string            `json:"team"`
+	Name          string            `json:"name"`
+	Environment   string            `json:"environment"`
+	Environments  []string          `json:"environments"`
+	Labels        []map[string]any  `json:"labels"`
+	After         *string           `json:"after"`
+	Applications  bool              `json:"applications"`
+	Jobs          bool              `json:"jobs"`
+	Overview      bool              `json:"overview"`
+	Filter        reportTestFilter  `json:"filter"`
+	FindingFilter *reportTestFilter `json:"findingFilter"`
+	Order         struct {
 		Field     string `json:"field"`
 		Direction string `json:"direction"`
 	} `json:"order"`
+}
+
+type reportTestFilter struct {
+	Suppressed         string   `json:"suppressed"`
+	Severities         []string `json:"severities"`
+	Package            *string  `json:"package"`
+	PackageType        *string  `json:"packageType"`
+	OnlyWithFix        *bool    `json:"onlyWithFix"`
+	OnlyKnownExploited *bool    `json:"onlyKnownExploited"`
 }
 
 func TestWorkloadVulnerabilityReportFilters(t *testing.T) {
@@ -53,6 +56,9 @@ func TestWorkloadVulnerabilityReportFilters(t *testing.T) {
 				}
 				if operation == "MCPVulnerabilityTargets" {
 					discoveries++
+					if vars.FindingFilter == nil || !reflect.DeepEqual(*vars.FindingFilter, vars.Filter) {
+						t.Fatalf("facets filter differs from overview filter: %+v", vars)
+					}
 					if !reflect.DeepEqual(vars.Labels, []map[string]any{{"key": "app", "value": "example"}}) {
 						t.Fatalf("labels = %v", vars.Labels)
 					}
@@ -78,6 +84,12 @@ func TestWorkloadVulnerabilityReportFilters(t *testing.T) {
 			if discoveries != 2 || pages != 2 || report.IncludeSuppressed != (suppressed != "exclude") ||
 				(report.SuppressedFilter == "ONLY") != (suppressed == "only") {
 				t.Errorf("report=%+v discovery=%d finding pages=%d", report, discoveries, pages)
+			}
+			overview := report.Images[0].Workloads[0].Overview
+			if overview.CountsBySeverity.High != 1 || overview.Facets.CountsBySeverity.High != 2 ||
+				overview.Facets.FixableFindings != 2 || overview.Facets.KnownExploitedFindings != 2 ||
+				!reflect.DeepEqual(overview.Facets.PackageTypes, []vulnerability.PackageTypeCount{{Value: "npm", Count: 3}}) {
+				t.Errorf("compact report lost full-selection facets or changed unique counts: %+v", overview)
 			}
 		})
 	}
@@ -107,6 +119,10 @@ func (c reportTestClient) MakeRequest(ctx context.Context, req *graphql.Request,
 	var variables reportTestVariables
 	if err := json.Unmarshal(data, &variables); err != nil {
 		return err
+	}
+	if req.OpName == "MCPVulnerabilityTargets" && !variables.Overview &&
+		(variables.FindingFilter != nil || !strings.Contains(req.Query, "vulnerabilityFindings(first: 1, filter: $findingFilter) @include(if: $overview)")) {
+		return fmt.Errorf("status requested finding facets")
 	}
 	result, requestErr := c(ctx, req.OpName, variables)
 	if result == nil {
@@ -159,6 +175,11 @@ func findingReportTestNode(kind, environment, imageName, tag string, digest *str
 		"coverage":         map[string]any{"status": status, "imageName": imageName, "imageDigest": digest, "scannedAt": "2026-11-16T09:00:00Z", "error": nil},
 	}
 	node["vulnerabilityCoverage"] = node["vulnerabilityOverview"].(map[string]any)["coverage"]
+	node["vulnerabilityFindings"] = map[string]any{"facets": map[string]any{
+		"countsBySeverity": map[string]any{"critical": 1, "high": 2, "medium": 0, "low": 0, "unknown": 0},
+		"fixableFindings":  2, "knownExploitedFindings": 2,
+		"packageTypes": []any{map[string]any{"value": "npm", "count": 3}},
+	}}
 	return node
 }
 
@@ -242,6 +263,13 @@ func TestWorkloadVulnerabilityReport(t *testing.T) {
 	if len(image.Workloads) != 2 || len(image.Packages) != 2 || len(image.Findings) != 5 {
 		t.Fatalf("missing workload/package/finding context: %+v", image)
 	}
+	for _, workload := range image.Workloads {
+		if workload.Overview.Facets.CountsBySeverity != (vulnerability.SeverityCounts{Critical: 1, High: 2}) ||
+			workload.Overview.Facets.FixableFindings != 2 || workload.Overview.Facets.KnownExploitedFindings != 2 ||
+			!reflect.DeepEqual(workload.Overview.Facets.PackageTypes, []vulnerability.PackageTypeCount{{Value: "npm", Count: 3}}) {
+			t.Errorf("facets lost or deduplicated across shared workloads: %+v", workload.Overview.Facets)
+		}
+	}
 	netPackage, stdlibPackage := image.Packages[0], image.Packages[1]
 	if stdlibPackage.Findings != 2 || stdlibPackage.UniqueVulnerabilityCount != 2 || stdlibPackage.BySeverity != (vulnerability.SeverityCounts{High: 2}) || stdlibPackage.Suppressed != 2 || stdlibPackage.WithoutKnownFix != 1 ||
 		!reflect.DeepEqual(stdlibPackage.FixVersions, []string{"v1.26.11", "v1.26.9"}) || netPackage.Findings != 1 {
@@ -297,6 +325,10 @@ func TestWorkloadVulnerabilityReportImageGrouping(t *testing.T) {
 				overview := node["vulnerabilityOverview"].(map[string]any)
 				overview["findingCount"], overview["uniqueVulnerabilityCount"], overview["knownExploitedVulnerabilityCount"] = 0, 0, 0
 				overview["countsBySeverity"] = map[string]int{}
+				node["vulnerabilityFindings"] = map[string]any{"facets": map[string]any{
+					"countsBySeverity": map[string]any{"critical": 0, "high": 0, "medium": 0, "low": 0, "unknown": 0},
+					"fixableFindings":  0, "knownExploitedFindings": 0, "packageTypes": []any{},
+				}}
 			}
 			calls := 0
 			client := reportTestClient(func(_ context.Context, operation string, vars reportTestVariables) (any, error) {
@@ -326,6 +358,14 @@ func TestWorkloadVulnerabilityReportImageGrouping(t *testing.T) {
 			}
 			if tt.digest == nil && len(report.Images[0].Warnings) == 0 {
 				t.Error("missing digest must warn about mutable image identity")
+			}
+			for _, image := range report.Images {
+				for _, workload := range image.Workloads {
+					if !reflect.DeepEqual(workload.Overview.Facets.PackageTypes, []vulnerability.PackageTypeCount{}) ||
+						workload.Overview.Facets.CountsBySeverity != (vulnerability.SeverityCounts{}) {
+						t.Errorf("empty facets changed: %+v", workload.Overview.Facets)
+					}
+				}
 			}
 		})
 	}
@@ -374,7 +414,7 @@ func TestWorkloadVulnerabilityReportCoverageFallbacks(t *testing.T) {
 
 func TestWorkloadVulnerabilityReportFailures(t *testing.T) {
 	upstream := errors.New("upstream unavailable")
-	for _, failure := range []string{"no match", "ambiguous", "missing environment", "later findings error", "image changed on empty page", "finding scope mismatch", "final image change", "missing overview"} {
+	for _, failure := range []string{"no match", "ambiguous", "missing environment", "later findings error", "image changed on empty page", "finding scope mismatch", "final image change", "missing overview", "missing facets", "missing facet counts", "missing package types"} {
 		t.Run(failure, func(t *testing.T) {
 			dev := findingReportTestNode("job", "dev-gcp", "registry/oracleverk", "tag", new("sha256:original"))
 			discoveries := 0
@@ -395,6 +435,14 @@ func TestWorkloadVulnerabilityReportFailures(t *testing.T) {
 					}
 					if failure == "missing overview" {
 						node["vulnerabilityOverview"] = nil
+					}
+					switch failure {
+					case "missing facets":
+						node["vulnerabilityFindings"] = nil
+					case "missing facet counts":
+						node["vulnerabilityFindings"].(map[string]any)["facets"].(map[string]any)["countsBySeverity"] = nil
+					case "missing package types":
+						node["vulnerabilityFindings"].(map[string]any)["facets"].(map[string]any)["packageTypes"] = nil
 					}
 					if failure != "no match" && (vars.Jobs || failure == "ambiguous") {
 						nodes = []any{node}
@@ -459,6 +507,8 @@ func TestWorkloadVulnerabilityStatus(t *testing.T) {
 			prod := findingReportTestNode("job", "prod-gcp", "registry/oracleverk", "tag", tt.digest)
 			delete(node, "vulnerabilityOverview")
 			delete(prod, "vulnerabilityOverview")
+			delete(node, "vulnerabilityFindings")
+			delete(prod, "vulnerabilityFindings")
 			prod["vulnerabilityCoverage"] = map[string]any{
 				"status": tt.status, "imageName": tt.coverageName, "imageDigest": tt.coverageDigest,
 				"scannedAt": tt.scannedAt, "error": tt.scanError,
@@ -505,6 +555,8 @@ func TestVulnerabilityStatusUsesLatestCoverage(t *testing.T) {
 	prod := findingReportTestNode("application", "prod-gcp", "registry/oracleverk", "tag", new("sha256:image"))
 	delete(dev, "vulnerabilityOverview")
 	delete(prod, "vulnerabilityOverview")
+	delete(dev, "vulnerabilityFindings")
+	delete(prod, "vulnerabilityFindings")
 	passes := 0
 	client := reportTestClient(func(_ context.Context, operation string, vars reportTestVariables) (any, error) {
 		if operation != "MCPVulnerabilityTargets" || vars.Overview || !vars.Applications || vars.Jobs {
