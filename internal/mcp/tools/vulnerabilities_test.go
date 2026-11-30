@@ -412,6 +412,89 @@ func TestWorkloadVulnerabilityReportCoverageFallbacks(t *testing.T) {
 	}
 }
 
+func TestWorkloadVulnerabilityReportTagMoves(t *testing.T) {
+	for _, tt := range []struct {
+		name          string
+		coverage      map[string]any
+		pages         [][]string
+		finalCoverage string
+		wantErr       string
+		wantFindings  int
+	}{
+		{
+			name:     "findings for another digest than scanned coverage",
+			coverage: map[string]any{"status": "SCANNED", "imageDigest": "sha256:resolved"},
+			pages:    [][]string{{"sha256:other"}},
+			wantErr:  "different image digest",
+		},
+		{
+			name:     "unscanned tag moves between pages",
+			coverage: map[string]any{"status": "PENDING", "imageDigest": nil},
+			pages:    [][]string{{"sha256:a"}, {"sha256:b"}},
+			wantErr:  "different image digest",
+		},
+		{
+			name:          "scanned digest changes before final discovery",
+			coverage:      map[string]any{"status": "SCANNED", "imageDigest": "sha256:resolved"},
+			pages:         [][]string{{"sha256:resolved"}},
+			finalCoverage: "sha256:new",
+			wantErr:       "changed while fetching vulnerabilities",
+		},
+		{
+			name:         "unscanned tag stays on one digest",
+			coverage:     map[string]any{"status": "PENDING", "imageDigest": nil},
+			pages:        [][]string{{"sha256:a"}, {"sha256:a"}},
+			wantFindings: 2,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			discoveries := 0
+			client := reportTestClient(func(_ context.Context, operation string, vars reportTestVariables) (any, error) {
+				node := findingReportTestNode("job", "dev-gcp", "registry/oracleverk", "tag", nil)
+				coverage := map[string]any{"imageName": "registry/oracleverk", "scannedAt": "2026-11-16T09:00:00Z", "error": nil}
+				maps.Copy(coverage, tt.coverage)
+				if operation == "MCPVulnerabilityTargets" {
+					discoveries++
+					if tt.finalCoverage != "" && discoveries > 1 {
+						coverage["imageDigest"] = tt.finalCoverage
+					}
+					node["vulnerabilityCoverage"] = coverage
+					return map[string]any{"team": map[string]any{"jobs": reportTestConnection([]any{node}, false, nil)}}, nil
+				}
+				node["vulnerabilityCoverage"] = coverage
+				page := 0
+				if vars.After != nil {
+					page = 1
+				}
+				findings := []any{}
+				for i, digest := range tt.pages[page] {
+					finding := findingReportTestFinding(node, fmt.Sprintf("CVE-%d-%d", page, i), "pkg:golang/stdlib@v1.26.8", nil, nil)
+					finding["image"] = map[string]any{"name": "registry/oracleverk", "digest": digest}
+					findings = append(findings, finding)
+				}
+				next := page+1 < len(tt.pages)
+				var cursor *string
+				if next {
+					cursor = new("page-2")
+				}
+				return findingReportTestPage(node, findings, next, cursor), nil
+			})
+			report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
+				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "job"}, IncludeDetails: true,
+			})
+			if tt.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || report.Complete {
+					t.Fatalf("err=%v complete=%v, want %q", err, report.Complete, tt.wantErr)
+				}
+				return
+			}
+			if err != nil || len(report.Images) != 1 || len(report.Images[0].Findings) != tt.wantFindings {
+				t.Fatalf("err=%v report=%+v", err, report)
+			}
+		})
+	}
+}
+
 func TestWorkloadVulnerabilityReportFailures(t *testing.T) {
 	upstream := errors.New("upstream unavailable")
 	for _, failure := range []string{"no match", "ambiguous", "missing environment", "later findings error", "image changed on empty page", "finding scope mismatch", "final image change", "missing overview", "missing facets", "missing facet counts", "missing package types"} {
