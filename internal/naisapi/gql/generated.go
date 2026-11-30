@@ -39380,6 +39380,47 @@ func (v *VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem) GetValue()
 // GetCount returns VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem.Count, and is useful for accessing the field via an interface.
 func (v *VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem) GetCount() int { return v.Count }
 
+// Filters applied before finding pagination and aggregation.
+type VulnerabilityFindingFilter struct {
+	// Filters applied before finding pagination and aggregation.
+	VulnerabilityIdentifiers []string `json:"vulnerabilityIdentifiers"`
+	// Filters applied before finding pagination and aggregation.
+	Package *string `json:"package"`
+	// Filters applied before finding pagination and aggregation.
+	PackageType *string `json:"packageType"`
+	// Filters applied before finding pagination and aggregation.
+	Severities []VulnerabilitySeverity `json:"severities"`
+	// Filters applied before finding pagination and aggregation.
+	OnlyWithFix *bool `json:"onlyWithFix"`
+	// Filters applied before finding pagination and aggregation.
+	OnlyKnownExploited *bool `json:"onlyKnownExploited"`
+	// Filters applied before finding pagination and aggregation.
+	Suppressed *SuppressedFilter `json:"suppressed"`
+}
+
+// GetVulnerabilityIdentifiers returns VulnerabilityFindingFilter.VulnerabilityIdentifiers, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFilter) GetVulnerabilityIdentifiers() []string {
+	return v.VulnerabilityIdentifiers
+}
+
+// GetPackage returns VulnerabilityFindingFilter.Package, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFilter) GetPackage() *string { return v.Package }
+
+// GetPackageType returns VulnerabilityFindingFilter.PackageType, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFilter) GetPackageType() *string { return v.PackageType }
+
+// GetSeverities returns VulnerabilityFindingFilter.Severities, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFilter) GetSeverities() []VulnerabilitySeverity { return v.Severities }
+
+// GetOnlyWithFix returns VulnerabilityFindingFilter.OnlyWithFix, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFilter) GetOnlyWithFix() *bool { return v.OnlyWithFix }
+
+// GetOnlyKnownExploited returns VulnerabilityFindingFilter.OnlyKnownExploited, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFilter) GetOnlyKnownExploited() *bool { return v.OnlyKnownExploited }
+
+// GetSuppressed returns VulnerabilityFindingFilter.Suppressed, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFilter) GetSuppressed() *SuppressedFilter { return v.Suppressed }
+
 // Server-side ordering of vulnerability findings, with stable identity tie-breakers.
 type VulnerabilityFindingOrder struct {
 	// Server-side ordering of vulnerability findings, with stable identity tie-breakers.
@@ -41060,6 +41101,80 @@ func (v *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityW
 	retval.ScannedAt = v.VulnerabilityScanCoverage.ScannedAt
 	retval.Error = v.VulnerabilityScanCoverage.Error
 	return &retval, nil
+}
+
+// Ordering options when fetching workloads.
+type WorkloadOrder struct {
+	// Ordering options when fetching workloads.
+	Field WorkloadOrderField `json:"field"`
+	// Ordering options when fetching workloads.
+	Direction OrderDirection `json:"direction"`
+}
+
+// GetField returns WorkloadOrder.Field, and is useful for accessing the field via an interface.
+func (v *WorkloadOrder) GetField() WorkloadOrderField { return v.Field }
+
+// GetDirection returns WorkloadOrder.Direction, and is useful for accessing the field via an interface.
+func (v *WorkloadOrder) GetDirection() OrderDirection { return v.Direction }
+
+// Fields to order workloads by.
+type WorkloadOrderField string
+
+const (
+	// Order by unique critical vulnerabilities in the current scan, using filter.vulnerabilityFilter. Incomplete scans are first in both directions; ties use name, environment and workload type ascending.
+	WorkloadOrderFieldVulnerabilityUniqueCritical WorkloadOrderField = "VULNERABILITY_UNIQUE_CRITICAL"
+	// Order by unique high-severity vulnerabilities in the current scan, using filter.vulnerabilityFilter. Incomplete scans are first in both directions; ties use name, environment and workload type ascending.
+	WorkloadOrderFieldVulnerabilityUniqueHigh WorkloadOrderField = "VULNERABILITY_UNIQUE_HIGH"
+	// Order by unique medium-severity vulnerabilities in the current scan, using filter.vulnerabilityFilter. Incomplete scans are first in both directions; ties use name, environment and workload type ascending.
+	WorkloadOrderFieldVulnerabilityUniqueMedium WorkloadOrderField = "VULNERABILITY_UNIQUE_MEDIUM"
+	// Order by unique low-severity vulnerabilities in the current scan, using filter.vulnerabilityFilter. Incomplete scans are first in both directions; ties use name, environment and workload type ascending.
+	WorkloadOrderFieldVulnerabilityUniqueLow WorkloadOrderField = "VULNERABILITY_UNIQUE_LOW"
+	// Order by unique vulnerabilities with unknown severity in the current scan, using filter.vulnerabilityFilter. Incomplete scans are first in both directions; ties use name, environment and workload type ascending.
+	WorkloadOrderFieldVulnerabilityUniqueUnknown WorkloadOrderField = "VULNERABILITY_UNIQUE_UNKNOWN"
+	// Order by name.
+	WorkloadOrderFieldName WorkloadOrderField = "NAME"
+	// Order by the name of the environment the workload is deployed in.
+	WorkloadOrderFieldEnvironment WorkloadOrderField = "ENVIRONMENT"
+	// Order by the deployment time.
+	WorkloadOrderFieldDeploymentTime WorkloadOrderField = "DEPLOYMENT_TIME"
+	// Order workloads by issue severity
+	WorkloadOrderFieldIssues WorkloadOrderField = "ISSUES"
+	// Order by risk score
+	WorkloadOrderFieldVulnerabilityRiskScore WorkloadOrderField = "VULNERABILITY_RISK_SCORE"
+	// Order apps by vulnerability severity critical
+	WorkloadOrderFieldVulnerabilitySeverityCritical WorkloadOrderField = "VULNERABILITY_SEVERITY_CRITICAL"
+	// Order apps by vulnerability severity high
+	WorkloadOrderFieldVulnerabilitySeverityHigh WorkloadOrderField = "VULNERABILITY_SEVERITY_HIGH"
+	// Order apps by vulnerability severity medium
+	WorkloadOrderFieldVulnerabilitySeverityMedium WorkloadOrderField = "VULNERABILITY_SEVERITY_MEDIUM"
+	// Order apps by vulnerability severity low
+	WorkloadOrderFieldVulnerabilitySeverityLow WorkloadOrderField = "VULNERABILITY_SEVERITY_LOW"
+	// Order apps by vulnerability severity unassigned
+	WorkloadOrderFieldVulnerabilitySeverityUnassigned WorkloadOrderField = "VULNERABILITY_SEVERITY_UNASSIGNED"
+	// Order by whether the workload has a software bill of materials (SBOM)
+	WorkloadOrderFieldHasSbom WorkloadOrderField = "HAS_SBOM"
+	// Order by the last time the vulnerabilities were scanned.
+	WorkloadOrderFieldVulnerabilityLastScanned WorkloadOrderField = "VULNERABILITY_LAST_SCANNED"
+)
+
+var AllWorkloadOrderField = []WorkloadOrderField{
+	WorkloadOrderFieldVulnerabilityUniqueCritical,
+	WorkloadOrderFieldVulnerabilityUniqueHigh,
+	WorkloadOrderFieldVulnerabilityUniqueMedium,
+	WorkloadOrderFieldVulnerabilityUniqueLow,
+	WorkloadOrderFieldVulnerabilityUniqueUnknown,
+	WorkloadOrderFieldName,
+	WorkloadOrderFieldEnvironment,
+	WorkloadOrderFieldDeploymentTime,
+	WorkloadOrderFieldIssues,
+	WorkloadOrderFieldVulnerabilityRiskScore,
+	WorkloadOrderFieldVulnerabilitySeverityCritical,
+	WorkloadOrderFieldVulnerabilitySeverityHigh,
+	WorkloadOrderFieldVulnerabilitySeverityMedium,
+	WorkloadOrderFieldVulnerabilitySeverityLow,
+	WorkloadOrderFieldVulnerabilitySeverityUnassigned,
+	WorkloadOrderFieldHasSbom,
+	WorkloadOrderFieldVulnerabilityLastScanned,
 }
 
 // WorkloadVulnerabilityFindingPage includes the GraphQL fields of Workload requested by the fragment WorkloadVulnerabilityFindingPage.
@@ -44198,12 +44313,15 @@ func (v *__WorkloadVulnerabilityOverviewInput) GetFindingFilter() *WorkloadVulne
 
 // __WorkloadVulnerabilityOverviewsInput is used internally by genqlient
 type __WorkloadVulnerabilityOverviewsInput struct {
-	Team          string                               `json:"team"`
-	Environments  []string                             `json:"environments"`
-	Labels        []LabelFilter                        `json:"labels"`
-	Filter        *WorkloadVulnerabilityOverviewFilter `json:"filter"`
-	FindingFilter *WorkloadVulnerabilityFindingsFilter `json:"findingFilter"`
-	After         *string                              `json:"after"`
+	Team             string                               `json:"team"`
+	Environments     []string                             `json:"environments"`
+	Labels           []LabelFilter                        `json:"labels"`
+	Filter           *WorkloadVulnerabilityOverviewFilter `json:"filter"`
+	FindingFilter    *WorkloadVulnerabilityFindingsFilter `json:"findingFilter"`
+	Order            *WorkloadOrder                       `json:"order"`
+	OrderingFilter   *VulnerabilityFindingFilter          `json:"orderingFilter"`
+	CoverageStatuses []VulnerabilityCoverageStatus        `json:"coverageStatuses"`
+	After            *string                              `json:"after"`
 }
 
 // GetTeam returns __WorkloadVulnerabilityOverviewsInput.Team, and is useful for accessing the field via an interface.
@@ -44223,6 +44341,19 @@ func (v *__WorkloadVulnerabilityOverviewsInput) GetFilter() *WorkloadVulnerabili
 // GetFindingFilter returns __WorkloadVulnerabilityOverviewsInput.FindingFilter, and is useful for accessing the field via an interface.
 func (v *__WorkloadVulnerabilityOverviewsInput) GetFindingFilter() *WorkloadVulnerabilityFindingsFilter {
 	return v.FindingFilter
+}
+
+// GetOrder returns __WorkloadVulnerabilityOverviewsInput.Order, and is useful for accessing the field via an interface.
+func (v *__WorkloadVulnerabilityOverviewsInput) GetOrder() *WorkloadOrder { return v.Order }
+
+// GetOrderingFilter returns __WorkloadVulnerabilityOverviewsInput.OrderingFilter, and is useful for accessing the field via an interface.
+func (v *__WorkloadVulnerabilityOverviewsInput) GetOrderingFilter() *VulnerabilityFindingFilter {
+	return v.OrderingFilter
+}
+
+// GetCoverageStatuses returns __WorkloadVulnerabilityOverviewsInput.CoverageStatuses, and is useful for accessing the field via an interface.
+func (v *__WorkloadVulnerabilityOverviewsInput) GetCoverageStatuses() []VulnerabilityCoverageStatus {
+	return v.CoverageStatuses
 }
 
 // GetAfter returns __WorkloadVulnerabilityOverviewsInput.After, and is useful for accessing the field via an interface.
@@ -49081,9 +49212,9 @@ func WorkloadVulnerabilityOverview(
 
 // The query executed by WorkloadVulnerabilityOverviews.
 const WorkloadVulnerabilityOverviews_Operation = `
-query WorkloadVulnerabilityOverviews ($team: Slug!, $environments: [String!], $labels: [LabelFilter!], $filter: WorkloadVulnerabilityOverviewFilter, $findingFilter: WorkloadVulnerabilityFindingsFilter, $after: Cursor) {
+query WorkloadVulnerabilityOverviews ($team: Slug!, $environments: [String!], $labels: [LabelFilter!], $filter: WorkloadVulnerabilityOverviewFilter, $findingFilter: WorkloadVulnerabilityFindingsFilter, $order: WorkloadOrder, $orderingFilter: VulnerabilityFindingFilter, $coverageStatuses: [VulnerabilityCoverageStatus!], $after: Cursor) {
 	team(slug: $team) {
-		workloads(first: 200, after: $after, filter: {environments:$environments,labels:$labels}) {
+		workloads(first: 200, after: $after, orderBy: $order, filter: {environments:$environments,labels:$labels,vulnerabilityFilter:$orderingFilter,vulnerabilityCoverageStatuses:$coverageStatuses}) {
 			edges {
 				node {
 					__typename
@@ -49167,18 +49298,24 @@ func WorkloadVulnerabilityOverviews(
 	labels []LabelFilter,
 	filter *WorkloadVulnerabilityOverviewFilter,
 	findingFilter *WorkloadVulnerabilityFindingsFilter,
+	order *WorkloadOrder,
+	orderingFilter *VulnerabilityFindingFilter,
+	coverageStatuses []VulnerabilityCoverageStatus,
 	after *string,
 ) (data_ *WorkloadVulnerabilityOverviewsResponse, err_ error) {
 	req_ := &graphql.Request{
 		OpName: "WorkloadVulnerabilityOverviews",
 		Query:  WorkloadVulnerabilityOverviews_Operation,
 		Variables: &__WorkloadVulnerabilityOverviewsInput{
-			Team:          team,
-			Environments:  environments,
-			Labels:        labels,
-			Filter:        filter,
-			FindingFilter: findingFilter,
-			After:         after,
+			Team:             team,
+			Environments:     environments,
+			Labels:           labels,
+			Filter:           filter,
+			FindingFilter:    findingFilter,
+			Order:            order,
+			OrderingFilter:   orderingFilter,
+			CoverageStatuses: coverageStatuses,
+			After:            after,
 		},
 	}
 
