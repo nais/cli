@@ -237,13 +237,13 @@ func TestWorkloadVulnerabilityReport(t *testing.T) {
 		findingPages++
 		if vars.Environment == "prod-gcp" {
 			return findingReportTestPage(prod, []any{
-				findingReportTestFinding(prod, "CVE-1", stdlib, new("v1.26.11"), nil),
+				findingReportTestFinding(prod, "CVE-1", stdlib, new("v1.26.11, v1.27.4"), nil),
 				findingReportTestFinding(prod, "CVE-2", stdlib, nil, new("Prod assessment")),
 			}, false, nil), nil
 		}
 		if vars.After == nil {
 			return findingReportTestPage(dev, []any{
-				findingReportTestFinding(dev, "CVE-1", stdlib, new("v1.26.9"), new("Dev assessment")),
+				findingReportTestFinding(dev, "CVE-1", stdlib, new("v1.26.9,v1.27.4"), new("Dev assessment")),
 			}, true, new("page-2")), nil
 		}
 		unknown := findingReportTestFinding(dev, "CVE-1", net, nil, nil)
@@ -272,7 +272,7 @@ func TestWorkloadVulnerabilityReport(t *testing.T) {
 	}
 	netPackage, stdlibPackage := image.Packages[0], image.Packages[1]
 	if stdlibPackage.Findings != 2 || stdlibPackage.UniqueVulnerabilityCount != 2 || stdlibPackage.BySeverity != (vulnerability.SeverityCounts{High: 2}) || stdlibPackage.Suppressed != 2 || stdlibPackage.WithoutKnownFix != 1 ||
-		!reflect.DeepEqual(stdlibPackage.FixVersions, []string{"v1.26.11", "v1.26.9"}) || netPackage.Findings != 1 {
+		!reflect.DeepEqual(stdlibPackage.FixVersions, []string{"v1.26.11", "v1.26.9", "v1.27.4"}) || netPackage.Findings != 1 {
 		t.Errorf("shared-image findings or fix versions counted incorrectly: %+v", image.Packages)
 	}
 	details := map[string]FindingReportDetails{}
@@ -722,5 +722,30 @@ func TestVulnerabilityPackagesCountResolvedImages(t *testing.T) {
 	if got.Findings != 3 || got.UniqueVulnerabilityCount != 2 || got.Suppressed != 1 || got.WithoutKnownFix != 1 ||
 		got.BySeverity != (vulnerability.SeverityCounts{High: 1, Low: 1}) {
 		t.Errorf("tag-only images with different digests counted incorrectly: %+v", got)
+	}
+}
+
+func TestNormalizeExpectedDigest(t *testing.T) {
+	const want = "sha256:e89147228127eb97bd8db234b5a5a1876667b29b4427aafe914c4865c81e5d39"
+	tests := []struct {
+		name, input, want string
+		wantErr           bool
+	}{
+		{"canonical", want, want, false},
+		{"surrounding whitespace", " " + want + "\n", want, false},
+		{"uppercase", "SHA256:E89147228127EB97BD8DB234B5A5A1876667B29B4427AAFE914C4865C81E5D39", want, false},
+		{"missing algorithm", "e89147228127eb97bd8db234b5a5a1876667b29b4427aafe914c4865c81e5d39", want, false},
+		{"empty", "  ", "", true},
+		{"short", "sha256:abc", "", true},
+		{"other algorithm", "sha512:e89147228127eb97bd8db234b5a5a1876667b29b4427aafe914c4865c81e5d39", "", true},
+		{"tag", "registry/app:2026.11.02", "", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := normalizeExpectedDigest(tt.input)
+			if (err != nil) != tt.wantErr || got != tt.want {
+				t.Errorf("normalizeExpectedDigest(%q) = %q, %v; want %q, error %v", tt.input, got, err, tt.want, tt.wantErr)
+			}
+		})
 	}
 }
