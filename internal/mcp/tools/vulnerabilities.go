@@ -3,6 +3,7 @@ package tools
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/Khan/genqlient/graphql"
@@ -31,12 +32,11 @@ type GetWorkloadVulnerabilityStatusInput struct {
 }
 
 type GetWorkloadVulnerabilityReportOutput struct {
-	Team              string               `json:"team"`
-	Name              string               `json:"name"`
-	Complete          bool                 `json:"complete" jsonschema_description:"All matching workloads and finding pages were retrieved. This does not mean the images are vulnerability-free or freshly scanned."`
-	Images            []FindingReportImage `json:"images"`
-	IncludeSuppressed bool                 `json:"include_suppressed"`
-	SuppressedFilter  string               `json:"suppressed_filter,omitempty" jsonschema_description:"ONLY when the report contains only assessed findings."`
+	Team     string               `json:"team"`
+	Name     string               `json:"name"`
+	Complete bool                 `json:"complete" jsonschema_description:"All matching workloads and finding pages were retrieved. This does not mean the images are vulnerability-free or freshly scanned."`
+	Images   []FindingReportImage `json:"images"`
+	vulnerability.SuppressionScope
 }
 
 type VulnerabilityPackageSummary struct {
@@ -60,7 +60,7 @@ type GetWorkloadVulnerabilityStatusOutput struct {
 type WorkloadVulnerabilityStatus struct {
 	Image     VulnerabilityImageReference `json:"image"`
 	Workloads []VulnerabilityWorkload     `json:"workloads"`
-	State     string                      `json:"state" jsonschema:"enum=digest_unavailable,enum=not_deployed,enum=scan_pending,enum=scan_unavailable,enum=scan_ready,enum=scan_error"`
+	State     coverageState               `json:"state" jsonschema:"enum=digest_unavailable,enum=not_deployed,enum=scan_pending,enum=scan_unavailable,enum=scan_ready,enum=scan_error"`
 	Warnings  []string                    `json:"warnings"`
 }
 
@@ -136,7 +136,7 @@ func validateVulnerabilityWorkloadTarget(args VulnerabilityWorkloadTarget) error
 	if strings.TrimSpace(args.Team) == "" || strings.TrimSpace(args.Name) == "" {
 		return fmt.Errorf("team and name are required")
 	}
-	if args.Kind != "" && args.Kind != "application" && args.Kind != "job" {
+	if args.Kind != "" && !slices.Contains(workloadKinds, vulnerability.WorkloadKind(args.Kind)) {
 		return fmt.Errorf("kind must be application or job")
 	}
 	for _, env := range args.Environments {

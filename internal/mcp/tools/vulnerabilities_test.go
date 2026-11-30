@@ -538,7 +538,7 @@ func TestWorkloadVulnerabilityStatus(t *testing.T) {
 						continue
 					}
 					found = true
-					if group.State != tt.wantState || !reflect.DeepEqual(workload.Coverage.Error, tt.scanError) {
+					if string(group.State) != tt.wantState || !reflect.DeepEqual(workload.Coverage.Error, tt.scanError) {
 						t.Errorf("got state %q and error %v, want %q and %v", group.State, workload.Coverage.Error, tt.wantState, tt.scanError)
 					}
 				}
