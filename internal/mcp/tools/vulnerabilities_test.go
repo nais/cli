@@ -296,7 +296,10 @@ func TestWorkloadVulnerabilityReport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, removed := range []string{`"by_priority"`, `"reported_latest_versions"`, `"riskAssessment"`, `"updatedBy"`, `"scan_state"`, `"sbom"`} {
+	if !strings.Contains(string(data), `"commit_sha":"deployed-commit"`) {
+		t.Errorf("latest deployment not exposed with snake_case keys: %s", data)
+	}
+	for _, removed := range []string{`"by_priority"`, `"reported_latest_versions"`, `"riskAssessment"`, `"updatedBy"`, `"scan_state"`, `"sbom"`, `"commitSha"`, `"createdAt"`} {
 		if strings.Contains(string(data), removed) {
 			t.Errorf("report still exposes removed field %s", removed)
 		}
@@ -379,9 +382,10 @@ func TestWorkloadVulnerabilityReportCoverageFallbacks(t *testing.T) {
 		wantFindings int
 		wantWarning  string
 	}{
-		{"tag-only deployment that was scanned", nil, "registry/oracleverk", 1, "Image digest unavailable"},
+		{"tag-only deployment that was scanned", nil, "registry/oracleverk", 1, "scanned digest sha256:resolved"},
 		{"coverage for another image", new("sha256:deployed"), "registry/other", 0, "coverage describes a different image"},
-		{"empty digest is tag-only", new(""), "registry/oracleverk", 1, "Image digest unavailable"},
+		{"tag-only deployment with coverage for another image", nil, "registry/other", 0, "image digest unavailable"},
+		{"empty digest is tag-only", new(""), "registry/oracleverk", 1, "scanned digest sha256:resolved"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			node := findingReportTestNode("job", "dev-gcp", "registry/oracleverk", "tag", tt.digest)

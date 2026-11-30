@@ -119,7 +119,8 @@ Shared images are grouped by image name and digest,
 falling back to name and tag with a warning when the digest is unavailable.
 For such a tag-only workload, findings must all belong to one image digest: the
 digest from matching scanned coverage when there is one, otherwise the first
-finding's digest. If the tag moves while the report is read, it fails and asks
+finding's digest. The workload's warning names the scanned digest when coverage
+provides it. If the tag moves while the report is read, it fails and asks
 for a retry instead of mixing images.
 If scanned coverage describes a different image, that workload gets a warning
 and no findings.
