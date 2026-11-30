@@ -95,10 +95,13 @@ Optionally set `kind` to `application` or `job`, or filter with
 an explicit `kind` rather than choosing a target.
 
 The report retrieves every finding page, but by default returns only an overview
-per installed package PURL: finding counts by severity, distinct vulnerability
-counts, reported fix versions, counts without known fixes and counts with
-suppressions. Shared-image package counts deduplicate image/PURL/vulnerability
-occurrences across workloads. A package's suppression count means suppression in
+per installed package PURL: finding counts, distinct vulnerability counts with a
+severity breakdown, reported fix versions, counts without known fixes and counts
+with suppressions. `findings`, `suppressed` and `without_known_fix` count
+image/PURL/vulnerability occurrences, deduplicated across workloads sharing an
+image. `unique_vulnerability_count` and `by_severity` count distinct
+vulnerability identifiers, each at the highest severity seen, so `by_severity`
+sums to `unique_vulnerability_count`, not `findings`. A package's suppression count means suppression in
 at least one selected workload, not all. Reported fix versions may
 span release branches; the tool does not pick an upgrade by string ordering.
 
