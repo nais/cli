@@ -276,6 +276,7 @@ func TestWorkloadVulnerabilityReportCoverageFallbacks(t *testing.T) {
 	}{
 		{"tag-only deployment that was scanned", nil, "registry/oracleverk", 1, "Image digest unavailable"},
 		{"coverage for another image", new("sha256:deployed"), "registry/other", 0, "coverage describes a different image"},
+		{"empty digest is tag-only", new(""), "registry/oracleverk", 1, "Image digest unavailable"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			node := findingReportTestNode("job", "dev-gcp", "registry/oracleverk", "tag", tt.digest)
@@ -497,5 +498,29 @@ func TestVulnerabilityStatusFailsWithoutPartialSuccess(t *testing.T) {
 				t.Errorf("API error lost: %v", err)
 			}
 		})
+	}
+}
+
+func TestVulnerabilityPackagesCountResolvedImages(t *testing.T) {
+	finding := func(digest, identifier, severity string, suppressed bool, fixed *string) FindingReportDetails {
+		f := FindingReportDetails{PURL: "pkg:golang/stdlib@v1", Identifier: identifier, Severity: severity, FixedVersion: fixed, Image: vulnerability.FindingImage{Digest: digest}}
+		if suppressed {
+			f.Suppression = &FindingReportSuppression{State: "NOT_AFFECTED"}
+		}
+		return f
+	}
+	packages := summarizeVulnerabilityPackages([]FindingReportDetails{
+		finding("sha256:a", "CVE-1", "MEDIUM", false, nil),
+		finding("sha256:a", "CVE-1", "HIGH", true, nil),
+		finding("sha256:b", "CVE-1", "MEDIUM", false, new("v2")),
+		finding("sha256:b", "CVE-2", "LOW", false, new("v2")),
+	})
+	if len(packages) != 1 {
+		t.Fatalf("packages = %+v", packages)
+	}
+	got := packages[0]
+	if got.Findings != 3 || got.UniqueVulnerabilityCount != 2 || got.Suppressed != 1 || got.WithoutKnownFix != 1 ||
+		got.BySeverity != (vulnerability.SeverityCounts{High: 1, Low: 1}) {
+		t.Errorf("tag-only images with different digests counted incorrectly: %+v", got)
 	}
 }

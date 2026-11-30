@@ -40,7 +40,7 @@ type GetWorkloadVulnerabilityReportOutput struct {
 type VulnerabilityPackageSummary struct {
 	Package                  string                       `json:"package" jsonschema_description:"Exact installed package PURL, including its version."`
 	Findings                 int                          `json:"findings" jsonschema_description:"Distinct image/PURL/canonical vulnerability occurrences, counted once across workloads sharing this image."`
-	UniqueVulnerabilityCount int                          `json:"unique_vulnerability_count"`
+	UniqueVulnerabilityCount int                          `json:"unique_vulnerability_count" jsonschema_description:"Distinct vulnerability identifiers in this package, across all images in the group."`
 	BySeverity               vulnerability.SeverityCounts `json:"by_severity" jsonschema_description:"Distinct vulnerabilities per severity, using the highest severity seen for each."`
 	FixVersions              []string                     `json:"reported_fix_versions" jsonschema_description:"Distinct upstream fix versions, not a single recommended upgrade. Check version ranges and compatibility; versions may be on different release branches."`
 	WithoutKnownFix          int                          `json:"without_known_fix" jsonschema_description:"Distinct image findings missing a fix in at least one selected workload."`
