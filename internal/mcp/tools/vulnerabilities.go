@@ -3,6 +3,7 @@ package tools
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -28,7 +29,7 @@ type GetWorkloadVulnerabilityReportInput struct {
 
 type GetWorkloadVulnerabilityStatusInput struct {
 	VulnerabilityWorkloadTarget
-	ExpectedDigest string `json:"expected_digest" jsonschema:"required" jsonschema_description:"Digest from the intended new build/deploy, not the pre-fix image. Check environments separately when they should use different digests."`
+	ExpectedDigest string `json:"expected_digest" jsonschema:"required" jsonschema_description:"sha256 digest from the intended new build/deploy, not the pre-fix image. Check environments separately when they should use different digests."`
 }
 
 type GetWorkloadVulnerabilityReportOutput struct {
@@ -108,9 +109,11 @@ func (t *toolContext) handleGetWorkloadVulnerabilityReport(ctx context.Context, 
 }
 
 func (t *toolContext) handleGetWorkloadVulnerabilityStatus(ctx context.Context, _ mcp.CallToolRequest, args GetWorkloadVulnerabilityStatusInput) (GetWorkloadVulnerabilityStatusOutput, error) {
-	if strings.TrimSpace(args.ExpectedDigest) == "" {
-		return GetWorkloadVulnerabilityStatusOutput{}, fmt.Errorf("expected_digest is required")
+	digest, err := normalizeExpectedDigest(args.ExpectedDigest)
+	if err != nil {
+		return GetWorkloadVulnerabilityStatusOutput{}, err
 	}
+	args.ExpectedDigest = digest
 	client, err := t.vulnerabilityClient(ctx, args.VulnerabilityWorkloadTarget)
 	if err != nil {
 		return GetWorkloadVulnerabilityStatusOutput{}, err
@@ -145,6 +148,22 @@ func validateVulnerabilityWorkloadTarget(args VulnerabilityWorkloadTarget) error
 		}
 	}
 	return nil
+}
+
+var sha256Digest = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
+
+func normalizeExpectedDigest(digest string) (string, error) {
+	digest = strings.ToLower(strings.TrimSpace(digest))
+	if digest == "" {
+		return "", fmt.Errorf("expected_digest is required")
+	}
+	if !strings.Contains(digest, ":") {
+		digest = "sha256:" + digest
+	}
+	if !sha256Digest.MatchString(digest) {
+		return "", fmt.Errorf("expected_digest must be a sha256 image digest, such as sha256:<64 hex characters>")
+	}
+	return digest, nil
 }
 
 func vulnerabilityImageKey(name, tag string, digest *string) string {
