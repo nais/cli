@@ -36332,7 +36332,7 @@ func (v *TeamVulnerabilityFindingsTeam) GetVulnerabilityFindings() *TeamVulnerab
 // TeamVulnerabilityFindingsTeamVulnerabilityFindingsVulnerabilityFindingConnection includes the requested fields of the GraphQL type VulnerabilityFindingConnection.
 // The GraphQL type's documentation follows.
 //
-// A forward-paginated selection of vulnerability findings.
+// A bidirectionally paginated selection of vulnerability findings.
 type TeamVulnerabilityFindingsTeamVulnerabilityFindingsVulnerabilityFindingConnection struct {
 	// The findings in the same order as edges.
 	Nodes []*TeamVulnerabilityFindingsTeamVulnerabilityFindingsVulnerabilityFindingConnectionNodesVulnerabilityFinding `json:"nodes"`
@@ -36627,7 +36627,7 @@ func (v *TeamVulnerabilityOverviewTeam) GetVulnerabilityFindings() *TeamVulnerab
 // TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection includes the requested fields of the GraphQL type VulnerabilityFindingConnection.
 // The GraphQL type's documentation follows.
 //
-// A forward-paginated selection of vulnerability findings.
+// A bidirectionally paginated selection of vulnerability findings.
 type TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection struct {
 	// Server-aggregated counts across the full filtered selection, independent of finding pagination and ordering. Coverage includes all workloads in scope, regardless of finding filters.
 	Summary *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary `json:"summary"`
@@ -37973,7 +37973,7 @@ func (v *VulnerabilityAdvisoryWorkloadsVulnerability) __premarshalJSON() (*__pre
 // VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnection includes the requested fields of the GraphQL type VulnerabilityFindingConnection.
 // The GraphQL type's documentation follows.
 //
-// A forward-paginated selection of vulnerability findings.
+// A bidirectionally paginated selection of vulnerability findings.
 type VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnection struct {
 	// Current workloads with matching findings, deduplicated before pagination. Independent of the finding page and ordered by name, environment, team and workload type ascending. Coverage includes all selected workloads, not just affected workloads.
 	AffectedWorkloads *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnection `json:"affectedWorkloads"`
@@ -39175,7 +39175,7 @@ func (v *VulnerabilityFindingOrder) GetDirection() OrderDirection { return v.Dir
 type VulnerabilityFindingOrderField string
 
 const (
-	// Severity: DESC is CRITICAL, HIGH, MEDIUM, LOW, UNKNOWN; ASC reverses known severities. UNKNOWN is always last. Ties use identifier, environment, team, workload and package URL ascending.
+	// Severity: DESC is CRITICAL, HIGH, MEDIUM, LOW, UNKNOWN; ASC is UNKNOWN, LOW, MEDIUM, HIGH, CRITICAL. Ties use identifier, environment, team, workload and package URL ascending.
 	VulnerabilityFindingOrderFieldSeverity VulnerabilityFindingOrderField = "SEVERITY"
 	// Bytewise, case-sensitive identifier ordering. Ties use environment, team, workload and package URL ascending.
 	VulnerabilityFindingOrderFieldIdentifier VulnerabilityFindingOrderField = "IDENTIFIER"
@@ -40849,7 +40849,7 @@ func (v *WorkloadVulnerabilityFindingPageJob) __premarshalJSON() (*__premarshalW
 // WorkloadVulnerabilityFindingPageVulnerabilityFindingsVulnerabilityFindingConnection includes the requested fields of the GraphQL type VulnerabilityFindingConnection.
 // The GraphQL type's documentation follows.
 //
-// A forward-paginated selection of vulnerability findings.
+// A bidirectionally paginated selection of vulnerability findings.
 type WorkloadVulnerabilityFindingPageVulnerabilityFindingsVulnerabilityFindingConnection struct {
 	// The findings in the same order as edges.
 	Nodes []*WorkloadVulnerabilityFindingPageVulnerabilityFindingsVulnerabilityFindingConnectionNodesVulnerabilityFinding `json:"nodes"`
@@ -43602,6 +43602,7 @@ func (v *__WorkloadVulnerabilityOverviewInput) GetFilter() *WorkloadVulnerabilit
 type __WorkloadVulnerabilityOverviewsInput struct {
 	Team         string                               `json:"team"`
 	Environments []string                             `json:"environments"`
+	Labels       []LabelFilter                        `json:"labels"`
 	Filter       *WorkloadVulnerabilityOverviewFilter `json:"filter"`
 	After        *string                              `json:"after"`
 }
@@ -43611,6 +43612,9 @@ func (v *__WorkloadVulnerabilityOverviewsInput) GetTeam() string { return v.Team
 
 // GetEnvironments returns __WorkloadVulnerabilityOverviewsInput.Environments, and is useful for accessing the field via an interface.
 func (v *__WorkloadVulnerabilityOverviewsInput) GetEnvironments() []string { return v.Environments }
+
+// GetLabels returns __WorkloadVulnerabilityOverviewsInput.Labels, and is useful for accessing the field via an interface.
+func (v *__WorkloadVulnerabilityOverviewsInput) GetLabels() []LabelFilter { return v.Labels }
 
 // GetFilter returns __WorkloadVulnerabilityOverviewsInput.Filter, and is useful for accessing the field via an interface.
 func (v *__WorkloadVulnerabilityOverviewsInput) GetFilter() *WorkloadVulnerabilityOverviewFilter {
@@ -48418,9 +48422,9 @@ func WorkloadVulnerabilityOverview(
 
 // The query executed by WorkloadVulnerabilityOverviews.
 const WorkloadVulnerabilityOverviews_Operation = `
-query WorkloadVulnerabilityOverviews ($team: Slug!, $environments: [String!], $filter: WorkloadVulnerabilityOverviewFilter, $after: Cursor) {
+query WorkloadVulnerabilityOverviews ($team: Slug!, $environments: [String!], $labels: [LabelFilter!], $filter: WorkloadVulnerabilityOverviewFilter, $after: Cursor) {
 	team(slug: $team) {
-		workloads(first: 200, after: $after, filter: {environments:$environments}) {
+		workloads(first: 200, after: $after, filter: {environments:$environments,labels:$labels}) {
 			edges {
 				node {
 					__typename
@@ -48485,6 +48489,7 @@ func WorkloadVulnerabilityOverviews(
 	client_ graphql.Client,
 	team string,
 	environments []string,
+	labels []LabelFilter,
 	filter *WorkloadVulnerabilityOverviewFilter,
 	after *string,
 ) (data_ *WorkloadVulnerabilityOverviewsResponse, err_ error) {
@@ -48494,6 +48499,7 @@ func WorkloadVulnerabilityOverviews(
 		Variables: &__WorkloadVulnerabilityOverviewsInput{
 			Team:         team,
 			Environments: environments,
+			Labels:       labels,
 			Filter:       filter,
 			After:        after,
 		},
