@@ -37289,69 +37289,30 @@ func (v *TeamVulnerabilityOverviewTeam) GetVulnerabilityFindings() *TeamVulnerab
 //
 // A bidirectionally paginated selection of vulnerability findings.
 type TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection struct {
-	// Server-aggregated counts across the full filtered selection, independent of finding pagination and ordering. Coverage includes all workloads in scope, regardless of finding filters.
-	Summary *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary `json:"summary"`
+	VulnerabilityOverviewSelection `json:"-"`
 }
 
 // GetSummary returns TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection.Summary, and is useful for accessing the field via an interface.
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection) GetSummary() *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary {
-	return v.Summary
+func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection) GetSummary() *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary {
+	return v.VulnerabilityOverviewSelection.Summary
 }
 
-// TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary includes the requested fields of the GraphQL type VulnerabilitySelectionSummary.
-// The GraphQL type's documentation follows.
-//
-// Counts across a filtered workload selection. These scoped statistics have no independent identity.
-type TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary struct {
-	VulnerabilitySelectionOverview `json:"-"`
+// GetFacets returns TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection.Facets, and is useful for accessing the field via an interface.
+func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection) GetFacets() *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets {
+	return v.VulnerabilityOverviewSelection.Facets
 }
 
-// GetFindingCount returns TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary.FindingCount, and is useful for accessing the field via an interface.
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary) GetFindingCount() int {
-	return v.VulnerabilitySelectionOverview.FindingCount
-}
-
-// GetUniqueVulnerabilityCount returns TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary.UniqueVulnerabilityCount, and is useful for accessing the field via an interface.
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary) GetUniqueVulnerabilityCount() int {
-	return v.VulnerabilitySelectionOverview.UniqueVulnerabilityCount
-}
-
-// GetAffectedWorkloadCount returns TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary.AffectedWorkloadCount, and is useful for accessing the field via an interface.
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary) GetAffectedWorkloadCount() int {
-	return v.VulnerabilitySelectionOverview.AffectedWorkloadCount
-}
-
-// GetKnownExploitedVulnerabilityCount returns TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary.KnownExploitedVulnerabilityCount, and is useful for accessing the field via an interface.
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary) GetKnownExploitedVulnerabilityCount() int {
-	return v.VulnerabilitySelectionOverview.KnownExploitedVulnerabilityCount
-}
-
-// GetKnownExploitedWorkloadCount returns TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary.KnownExploitedWorkloadCount, and is useful for accessing the field via an interface.
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary) GetKnownExploitedWorkloadCount() int {
-	return v.VulnerabilitySelectionOverview.KnownExploitedWorkloadCount
-}
-
-// GetCountsBySeverity returns TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary.CountsBySeverity, and is useful for accessing the field via an interface.
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary) GetCountsBySeverity() *VulnerabilitySelectionOverviewCountsBySeverityVulnerabilitySeverityCounts {
-	return v.VulnerabilitySelectionOverview.CountsBySeverity
-}
-
-// GetCoverage returns TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary.Coverage, and is useful for accessing the field via an interface.
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary) GetCoverage() *VulnerabilitySelectionOverviewCoverageVulnerabilityCoverageCounts {
-	return v.VulnerabilitySelectionOverview.Coverage
-}
-
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary) UnmarshalJSON(b []byte) error {
+func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection) UnmarshalJSON(b []byte) error {
 
 	if string(b) == "null" {
 		return nil
 	}
 
 	var firstPass struct {
-		*TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary
+		*TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection
 		graphql.NoUnmarshalJSON
 	}
-	firstPass.TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary = v
+	firstPass.TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection = v
 
 	err := json.Unmarshal(b, &firstPass)
 	if err != nil {
@@ -37359,30 +37320,20 @@ func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingC
 	}
 
 	err = json.Unmarshal(
-		b, &v.VulnerabilitySelectionOverview)
+		b, &v.VulnerabilityOverviewSelection)
 	if err != nil {
 		return err
 	}
 	return nil
 }
 
-type __premarshalTeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary struct {
-	FindingCount int `json:"findingCount"`
+type __premarshalTeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection struct {
+	Summary *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary `json:"summary"`
 
-	UniqueVulnerabilityCount int `json:"uniqueVulnerabilityCount"`
-
-	AffectedWorkloadCount int `json:"affectedWorkloadCount"`
-
-	KnownExploitedVulnerabilityCount int `json:"knownExploitedVulnerabilityCount"`
-
-	KnownExploitedWorkloadCount int `json:"knownExploitedWorkloadCount"`
-
-	CountsBySeverity *VulnerabilitySelectionOverviewCountsBySeverityVulnerabilitySeverityCounts `json:"countsBySeverity"`
-
-	Coverage *VulnerabilitySelectionOverviewCoverageVulnerabilityCoverageCounts `json:"coverage"`
+	Facets *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets `json:"facets"`
 }
 
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary) MarshalJSON() ([]byte, error) {
+func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection) MarshalJSON() ([]byte, error) {
 	premarshaled, err := v.__premarshalJSON()
 	if err != nil {
 		return nil, err
@@ -37390,16 +37341,11 @@ func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingC
 	return json.Marshal(premarshaled)
 }
 
-func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary) __premarshalJSON() (*__premarshalTeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary, error) {
-	var retval __premarshalTeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnectionSummaryVulnerabilitySelectionSummary
+func (v *TeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection) __premarshalJSON() (*__premarshalTeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection, error) {
+	var retval __premarshalTeamVulnerabilityOverviewTeamVulnerabilityFindingsVulnerabilityFindingConnection
 
-	retval.FindingCount = v.VulnerabilitySelectionOverview.FindingCount
-	retval.UniqueVulnerabilityCount = v.VulnerabilitySelectionOverview.UniqueVulnerabilityCount
-	retval.AffectedWorkloadCount = v.VulnerabilitySelectionOverview.AffectedWorkloadCount
-	retval.KnownExploitedVulnerabilityCount = v.VulnerabilitySelectionOverview.KnownExploitedVulnerabilityCount
-	retval.KnownExploitedWorkloadCount = v.VulnerabilitySelectionOverview.KnownExploitedWorkloadCount
-	retval.CountsBySeverity = v.VulnerabilitySelectionOverview.CountsBySeverity
-	retval.Coverage = v.VulnerabilitySelectionOverview.Coverage
+	retval.Summary = v.VulnerabilityOverviewSelection.Summary
+	retval.Facets = v.VulnerabilityOverviewSelection.Facets
 	return &retval, nil
 }
 
@@ -39817,6 +39763,147 @@ func (v *VulnerabilityFindingDetailsWorkloadJob) __premarshalJSON() (*__premarsh
 	return &retval, nil
 }
 
+// VulnerabilityFindingFacetDetails includes the GraphQL fields of VulnerabilityFindingFacets requested by the fragment VulnerabilityFindingFacetDetails.
+// The GraphQL type's documentation follows.
+//
+// Counts over the full filtered selection of current findings.
+type VulnerabilityFindingFacetDetails struct {
+	// Finding counts by severity.
+	CountsBySeverity *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts `json:"countsBySeverity"`
+	// The number of findings with a known fixed version.
+	FixableFindings int `json:"fixableFindings"`
+	// The number of findings whose vulnerability is listed in CISA KEV.
+	KnownExploitedFindings int `json:"knownExploitedFindings"`
+	// Finding counts by package ecosystem across the full filtered selection, including any selected package type.
+	PackageTypes []*VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem `json:"packageTypes"`
+}
+
+// GetCountsBySeverity returns VulnerabilityFindingFacetDetails.CountsBySeverity, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetails) GetCountsBySeverity() *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts {
+	return v.CountsBySeverity
+}
+
+// GetFixableFindings returns VulnerabilityFindingFacetDetails.FixableFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetails) GetFixableFindings() int { return v.FixableFindings }
+
+// GetKnownExploitedFindings returns VulnerabilityFindingFacetDetails.KnownExploitedFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetails) GetKnownExploitedFindings() int {
+	return v.KnownExploitedFindings
+}
+
+// GetPackageTypes returns VulnerabilityFindingFacetDetails.PackageTypes, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetails) GetPackageTypes() []*VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem {
+	return v.PackageTypes
+}
+
+// VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts includes the requested fields of the GraphQL type VulnerabilitySeverityCounts.
+// The GraphQL type's documentation follows.
+//
+// Counts grouped by severity. The containing field specifies whether findings or unique vulnerabilities are counted.
+type VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts struct {
+	VulnerabilitySeverityBuckets `json:"-"`
+}
+
+// GetCritical returns VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts.Critical, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts) GetCritical() int {
+	return v.VulnerabilitySeverityBuckets.Critical
+}
+
+// GetHigh returns VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts.High, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts) GetHigh() int {
+	return v.VulnerabilitySeverityBuckets.High
+}
+
+// GetMedium returns VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts.Medium, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts) GetMedium() int {
+	return v.VulnerabilitySeverityBuckets.Medium
+}
+
+// GetLow returns VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts.Low, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts) GetLow() int {
+	return v.VulnerabilitySeverityBuckets.Low
+}
+
+// GetUnknown returns VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts.Unknown, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts) GetUnknown() int {
+	return v.VulnerabilitySeverityBuckets.Unknown
+}
+
+func (v *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.VulnerabilitySeverityBuckets)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalVulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts struct {
+	Critical int `json:"critical"`
+
+	High int `json:"high"`
+
+	Medium int `json:"medium"`
+
+	Low int `json:"low"`
+
+	Unknown int `json:"unknown"`
+}
+
+func (v *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts) __premarshalJSON() (*__premarshalVulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts, error) {
+	var retval __premarshalVulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts
+
+	retval.Critical = v.VulnerabilitySeverityBuckets.Critical
+	retval.High = v.VulnerabilitySeverityBuckets.High
+	retval.Medium = v.VulnerabilitySeverityBuckets.Medium
+	retval.Low = v.VulnerabilitySeverityBuckets.Low
+	retval.Unknown = v.VulnerabilitySeverityBuckets.Unknown
+	return &retval, nil
+}
+
+// VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem includes the requested fields of the GraphQL type StringFacetItem.
+// The GraphQL type's documentation follows.
+//
+// A shared facet item representing a string value distribution (e.g., pool name, version).
+type VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem struct {
+	// The string value.
+	Value string `json:"value"`
+	// Number of matching resources.
+	Count int `json:"count"`
+}
+
+// GetValue returns VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem.Value, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem) GetValue() string {
+	return v.Value
+}
+
+// GetCount returns VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem.Count, and is useful for accessing the field via an interface.
+func (v *VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem) GetCount() int { return v.Count }
+
 // Server-side ordering of vulnerability findings, with stable identity tie-breakers.
 type VulnerabilityFindingOrder struct {
 	// Server-side ordering of vulnerability findings, with stable identity tie-breakers.
@@ -39901,6 +39988,213 @@ func (v *VulnerabilityFindingsFilter) GetOnlyKnownExploited() *bool { return v.O
 
 // GetSuppressed returns VulnerabilityFindingsFilter.Suppressed, and is useful for accessing the field via an interface.
 func (v *VulnerabilityFindingsFilter) GetSuppressed() *SuppressedFilter { return v.Suppressed }
+
+// VulnerabilityOverviewSelection includes the GraphQL fields of VulnerabilityFindingConnection requested by the fragment VulnerabilityOverviewSelection.
+// The GraphQL type's documentation follows.
+//
+// A bidirectionally paginated selection of vulnerability findings.
+type VulnerabilityOverviewSelection struct {
+	// Server-aggregated counts across the full filtered selection, independent of finding pagination and ordering. Coverage includes all workloads in scope, regardless of finding filters.
+	Summary *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary `json:"summary"`
+	// Counts over the full filtered selection, regardless of pagination.
+	Facets *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets `json:"facets"`
+}
+
+// GetSummary returns VulnerabilityOverviewSelection.Summary, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelection) GetSummary() *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary {
+	return v.Summary
+}
+
+// GetFacets returns VulnerabilityOverviewSelection.Facets, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelection) GetFacets() *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets {
+	return v.Facets
+}
+
+// VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets includes the requested fields of the GraphQL type VulnerabilityFindingFacets.
+// The GraphQL type's documentation follows.
+//
+// Counts over the full filtered selection of current findings.
+type VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets struct {
+	VulnerabilityFindingFacetDetails `json:"-"`
+}
+
+// GetCountsBySeverity returns VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets.CountsBySeverity, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets) GetCountsBySeverity() *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts {
+	return v.VulnerabilityFindingFacetDetails.CountsBySeverity
+}
+
+// GetFixableFindings returns VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets.FixableFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets) GetFixableFindings() int {
+	return v.VulnerabilityFindingFacetDetails.FixableFindings
+}
+
+// GetKnownExploitedFindings returns VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets.KnownExploitedFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets) GetKnownExploitedFindings() int {
+	return v.VulnerabilityFindingFacetDetails.KnownExploitedFindings
+}
+
+// GetPackageTypes returns VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets.PackageTypes, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets) GetPackageTypes() []*VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem {
+	return v.VulnerabilityFindingFacetDetails.PackageTypes
+}
+
+func (v *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.VulnerabilityFindingFacetDetails)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalVulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets struct {
+	CountsBySeverity *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts `json:"countsBySeverity"`
+
+	FixableFindings int `json:"fixableFindings"`
+
+	KnownExploitedFindings int `json:"knownExploitedFindings"`
+
+	PackageTypes []*VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem `json:"packageTypes"`
+}
+
+func (v *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *VulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets) __premarshalJSON() (*__premarshalVulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets, error) {
+	var retval __premarshalVulnerabilityOverviewSelectionFacetsVulnerabilityFindingFacets
+
+	retval.CountsBySeverity = v.VulnerabilityFindingFacetDetails.CountsBySeverity
+	retval.FixableFindings = v.VulnerabilityFindingFacetDetails.FixableFindings
+	retval.KnownExploitedFindings = v.VulnerabilityFindingFacetDetails.KnownExploitedFindings
+	retval.PackageTypes = v.VulnerabilityFindingFacetDetails.PackageTypes
+	return &retval, nil
+}
+
+// VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary includes the requested fields of the GraphQL type VulnerabilitySelectionSummary.
+// The GraphQL type's documentation follows.
+//
+// Counts across a filtered workload selection. These scoped statistics have no independent identity.
+type VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary struct {
+	VulnerabilitySelectionOverview `json:"-"`
+}
+
+// GetFindingCount returns VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary.FindingCount, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary) GetFindingCount() int {
+	return v.VulnerabilitySelectionOverview.FindingCount
+}
+
+// GetUniqueVulnerabilityCount returns VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary.UniqueVulnerabilityCount, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary) GetUniqueVulnerabilityCount() int {
+	return v.VulnerabilitySelectionOverview.UniqueVulnerabilityCount
+}
+
+// GetAffectedWorkloadCount returns VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary.AffectedWorkloadCount, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary) GetAffectedWorkloadCount() int {
+	return v.VulnerabilitySelectionOverview.AffectedWorkloadCount
+}
+
+// GetKnownExploitedVulnerabilityCount returns VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary.KnownExploitedVulnerabilityCount, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary) GetKnownExploitedVulnerabilityCount() int {
+	return v.VulnerabilitySelectionOverview.KnownExploitedVulnerabilityCount
+}
+
+// GetKnownExploitedWorkloadCount returns VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary.KnownExploitedWorkloadCount, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary) GetKnownExploitedWorkloadCount() int {
+	return v.VulnerabilitySelectionOverview.KnownExploitedWorkloadCount
+}
+
+// GetCountsBySeverity returns VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary.CountsBySeverity, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary) GetCountsBySeverity() *VulnerabilitySelectionOverviewCountsBySeverityVulnerabilitySeverityCounts {
+	return v.VulnerabilitySelectionOverview.CountsBySeverity
+}
+
+// GetCoverage returns VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary.Coverage, and is useful for accessing the field via an interface.
+func (v *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary) GetCoverage() *VulnerabilitySelectionOverviewCoverageVulnerabilityCoverageCounts {
+	return v.VulnerabilitySelectionOverview.Coverage
+}
+
+func (v *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.VulnerabilitySelectionOverview)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalVulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary struct {
+	FindingCount int `json:"findingCount"`
+
+	UniqueVulnerabilityCount int `json:"uniqueVulnerabilityCount"`
+
+	AffectedWorkloadCount int `json:"affectedWorkloadCount"`
+
+	KnownExploitedVulnerabilityCount int `json:"knownExploitedVulnerabilityCount"`
+
+	KnownExploitedWorkloadCount int `json:"knownExploitedWorkloadCount"`
+
+	CountsBySeverity *VulnerabilitySelectionOverviewCountsBySeverityVulnerabilitySeverityCounts `json:"countsBySeverity"`
+
+	Coverage *VulnerabilitySelectionOverviewCoverageVulnerabilityCoverageCounts `json:"coverage"`
+}
+
+func (v *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *VulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary) __premarshalJSON() (*__premarshalVulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary, error) {
+	var retval __premarshalVulnerabilityOverviewSelectionSummaryVulnerabilitySelectionSummary
+
+	retval.FindingCount = v.VulnerabilitySelectionOverview.FindingCount
+	retval.UniqueVulnerabilityCount = v.VulnerabilitySelectionOverview.UniqueVulnerabilityCount
+	retval.AffectedWorkloadCount = v.VulnerabilitySelectionOverview.AffectedWorkloadCount
+	retval.KnownExploitedVulnerabilityCount = v.VulnerabilitySelectionOverview.KnownExploitedVulnerabilityCount
+	retval.KnownExploitedWorkloadCount = v.VulnerabilitySelectionOverview.KnownExploitedWorkloadCount
+	retval.CountsBySeverity = v.VulnerabilitySelectionOverview.CountsBySeverity
+	retval.Coverage = v.VulnerabilitySelectionOverview.Coverage
+	return &retval, nil
+}
 
 // VulnerabilityPage includes the GraphQL fields of PageInfo requested by the fragment VulnerabilityPage.
 // The GraphQL type's documentation follows.
@@ -40677,6 +40971,11 @@ func (v *VulnerabilityWorkloadIdentityTeamEnvironmentEnvironment) GetName() *str
 type VulnerabilityWorkloadOverviewDetails interface {
 	implementsGraphQLInterfaceVulnerabilityWorkloadOverviewDetails()
 	VulnerabilityWorkloadIdentity
+	// GetVulnerabilityFindings returns the interface-field "vulnerabilityFindings" from its implementation.
+	// The GraphQL interface field's documentation follows.
+	//
+	// Interface for workloads.
+	GetVulnerabilityFindings() *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection
 	// GetVulnerabilityOverview returns the interface-field "vulnerabilityOverview" from its implementation.
 	// The GraphQL interface field's documentation follows.
 	//
@@ -40761,7 +41060,14 @@ func __marshalVulnerabilityWorkloadOverviewDetails(v *VulnerabilityWorkloadOverv
 type VulnerabilityWorkloadOverviewDetailsApplication struct {
 	VulnerabilityWorkloadIdentityApplication `json:"-"`
 	// Interface for workloads.
+	VulnerabilityFindings *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection `json:"vulnerabilityFindings"`
+	// Interface for workloads.
 	VulnerabilityOverview *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityWorkloadOverview `json:"vulnerabilityOverview"`
+}
+
+// GetVulnerabilityFindings returns VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadOverviewDetailsApplication) GetVulnerabilityFindings() *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection {
+	return v.VulnerabilityFindings
 }
 
 // GetVulnerabilityOverview returns VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityOverview, and is useful for accessing the field via an interface.
@@ -40820,6 +41126,8 @@ func (v *VulnerabilityWorkloadOverviewDetailsApplication) UnmarshalJSON(b []byte
 }
 
 type __premarshalVulnerabilityWorkloadOverviewDetailsApplication struct {
+	VulnerabilityFindings *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection `json:"vulnerabilityFindings"`
+
 	VulnerabilityOverview *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityWorkloadOverview `json:"vulnerabilityOverview"`
 
 	Id string `json:"id"`
@@ -40844,6 +41152,7 @@ func (v *VulnerabilityWorkloadOverviewDetailsApplication) MarshalJSON() ([]byte,
 func (v *VulnerabilityWorkloadOverviewDetailsApplication) __premarshalJSON() (*__premarshalVulnerabilityWorkloadOverviewDetailsApplication, error) {
 	var retval __premarshalVulnerabilityWorkloadOverviewDetailsApplication
 
+	retval.VulnerabilityFindings = v.VulnerabilityFindings
 	retval.VulnerabilityOverview = v.VulnerabilityOverview
 	retval.Id = v.VulnerabilityWorkloadIdentityApplication.Id
 	retval.Typename = v.VulnerabilityWorkloadIdentityApplication.Typename
@@ -40860,7 +41169,14 @@ func (v *VulnerabilityWorkloadOverviewDetailsApplication) __premarshalJSON() (*_
 type VulnerabilityWorkloadOverviewDetailsJob struct {
 	VulnerabilityWorkloadIdentityJob `json:"-"`
 	// Interface for workloads.
+	VulnerabilityFindings *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection `json:"vulnerabilityFindings"`
+	// Interface for workloads.
 	VulnerabilityOverview *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityWorkloadOverview `json:"vulnerabilityOverview"`
+}
+
+// GetVulnerabilityFindings returns VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadOverviewDetailsJob) GetVulnerabilityFindings() *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection {
+	return v.VulnerabilityFindings
 }
 
 // GetVulnerabilityOverview returns VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityOverview, and is useful for accessing the field via an interface.
@@ -40919,6 +41235,8 @@ func (v *VulnerabilityWorkloadOverviewDetailsJob) UnmarshalJSON(b []byte) error 
 }
 
 type __premarshalVulnerabilityWorkloadOverviewDetailsJob struct {
+	VulnerabilityFindings *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection `json:"vulnerabilityFindings"`
+
 	VulnerabilityOverview *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityWorkloadOverview `json:"vulnerabilityOverview"`
 
 	Id string `json:"id"`
@@ -40943,12 +41261,108 @@ func (v *VulnerabilityWorkloadOverviewDetailsJob) MarshalJSON() ([]byte, error) 
 func (v *VulnerabilityWorkloadOverviewDetailsJob) __premarshalJSON() (*__premarshalVulnerabilityWorkloadOverviewDetailsJob, error) {
 	var retval __premarshalVulnerabilityWorkloadOverviewDetailsJob
 
+	retval.VulnerabilityFindings = v.VulnerabilityFindings
 	retval.VulnerabilityOverview = v.VulnerabilityOverview
 	retval.Id = v.VulnerabilityWorkloadIdentityJob.Id
 	retval.Typename = v.VulnerabilityWorkloadIdentityJob.Typename
 	retval.Name = v.VulnerabilityWorkloadIdentityJob.Name
 	retval.Team = v.VulnerabilityWorkloadIdentityJob.Team
 	retval.TeamEnvironment = v.VulnerabilityWorkloadIdentityJob.TeamEnvironment
+	return &retval, nil
+}
+
+// VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection includes the requested fields of the GraphQL type VulnerabilityFindingConnection.
+// The GraphQL type's documentation follows.
+//
+// A bidirectionally paginated selection of vulnerability findings.
+type VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection struct {
+	// Counts over the full filtered selection, regardless of pagination.
+	Facets *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets `json:"facets"`
+}
+
+// GetFacets returns VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection.Facets, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection) GetFacets() *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets {
+	return v.Facets
+}
+
+// VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets includes the requested fields of the GraphQL type VulnerabilityFindingFacets.
+// The GraphQL type's documentation follows.
+//
+// Counts over the full filtered selection of current findings.
+type VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets struct {
+	VulnerabilityFindingFacetDetails `json:"-"`
+}
+
+// GetCountsBySeverity returns VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets.CountsBySeverity, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets) GetCountsBySeverity() *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts {
+	return v.VulnerabilityFindingFacetDetails.CountsBySeverity
+}
+
+// GetFixableFindings returns VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets.FixableFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets) GetFixableFindings() int {
+	return v.VulnerabilityFindingFacetDetails.FixableFindings
+}
+
+// GetKnownExploitedFindings returns VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets.KnownExploitedFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets) GetKnownExploitedFindings() int {
+	return v.VulnerabilityFindingFacetDetails.KnownExploitedFindings
+}
+
+// GetPackageTypes returns VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets.PackageTypes, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets) GetPackageTypes() []*VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem {
+	return v.VulnerabilityFindingFacetDetails.PackageTypes
+}
+
+func (v *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.VulnerabilityFindingFacetDetails)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalVulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets struct {
+	CountsBySeverity *VulnerabilityFindingFacetDetailsCountsBySeverityVulnerabilitySeverityCounts `json:"countsBySeverity"`
+
+	FixableFindings int `json:"fixableFindings"`
+
+	KnownExploitedFindings int `json:"knownExploitedFindings"`
+
+	PackageTypes []*VulnerabilityFindingFacetDetailsPackageTypesStringFacetItem `json:"packageTypes"`
+}
+
+func (v *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets) __premarshalJSON() (*__premarshalVulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets, error) {
+	var retval __premarshalVulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnectionFacetsVulnerabilityFindingFacets
+
+	retval.CountsBySeverity = v.VulnerabilityFindingFacetDetails.CountsBySeverity
+	retval.FixableFindings = v.VulnerabilityFindingFacetDetails.FixableFindings
+	retval.KnownExploitedFindings = v.VulnerabilityFindingFacetDetails.KnownExploitedFindings
+	retval.PackageTypes = v.VulnerabilityFindingFacetDetails.PackageTypes
 	return &retval, nil
 }
 
@@ -41854,6 +42268,11 @@ type WorkloadVulnerabilityOverviewTeamEnvironmentApplication struct {
 	VulnerabilityWorkloadOverviewDetailsApplication `json:"-"`
 }
 
+// GetVulnerabilityFindings returns WorkloadVulnerabilityOverviewTeamEnvironmentApplication.VulnerabilityFindings, and is useful for accessing the field via an interface.
+func (v *WorkloadVulnerabilityOverviewTeamEnvironmentApplication) GetVulnerabilityFindings() *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection {
+	return v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityFindings
+}
+
 // GetVulnerabilityOverview returns WorkloadVulnerabilityOverviewTeamEnvironmentApplication.VulnerabilityOverview, and is useful for accessing the field via an interface.
 func (v *WorkloadVulnerabilityOverviewTeamEnvironmentApplication) GetVulnerabilityOverview() *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityWorkloadOverview {
 	return v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityOverview
@@ -41910,6 +42329,8 @@ func (v *WorkloadVulnerabilityOverviewTeamEnvironmentApplication) UnmarshalJSON(
 }
 
 type __premarshalWorkloadVulnerabilityOverviewTeamEnvironmentApplication struct {
+	VulnerabilityFindings *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection `json:"vulnerabilityFindings"`
+
 	VulnerabilityOverview *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityWorkloadOverview `json:"vulnerabilityOverview"`
 
 	Id string `json:"id"`
@@ -41934,6 +42355,7 @@ func (v *WorkloadVulnerabilityOverviewTeamEnvironmentApplication) MarshalJSON() 
 func (v *WorkloadVulnerabilityOverviewTeamEnvironmentApplication) __premarshalJSON() (*__premarshalWorkloadVulnerabilityOverviewTeamEnvironmentApplication, error) {
 	var retval __premarshalWorkloadVulnerabilityOverviewTeamEnvironmentApplication
 
+	retval.VulnerabilityFindings = v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityFindings
 	retval.VulnerabilityOverview = v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityOverview
 	retval.Id = v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityWorkloadIdentityApplication.Id
 	retval.Typename = v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityWorkloadIdentityApplication.Typename
@@ -41946,6 +42368,11 @@ func (v *WorkloadVulnerabilityOverviewTeamEnvironmentApplication) __premarshalJS
 // WorkloadVulnerabilityOverviewTeamEnvironmentJob includes the requested fields of the GraphQL type Job.
 type WorkloadVulnerabilityOverviewTeamEnvironmentJob struct {
 	VulnerabilityWorkloadOverviewDetailsJob `json:"-"`
+}
+
+// GetVulnerabilityFindings returns WorkloadVulnerabilityOverviewTeamEnvironmentJob.VulnerabilityFindings, and is useful for accessing the field via an interface.
+func (v *WorkloadVulnerabilityOverviewTeamEnvironmentJob) GetVulnerabilityFindings() *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection {
+	return v.VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityFindings
 }
 
 // GetVulnerabilityOverview returns WorkloadVulnerabilityOverviewTeamEnvironmentJob.VulnerabilityOverview, and is useful for accessing the field via an interface.
@@ -42004,6 +42431,8 @@ func (v *WorkloadVulnerabilityOverviewTeamEnvironmentJob) UnmarshalJSON(b []byte
 }
 
 type __premarshalWorkloadVulnerabilityOverviewTeamEnvironmentJob struct {
+	VulnerabilityFindings *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection `json:"vulnerabilityFindings"`
+
 	VulnerabilityOverview *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityWorkloadOverview `json:"vulnerabilityOverview"`
 
 	Id string `json:"id"`
@@ -42028,6 +42457,7 @@ func (v *WorkloadVulnerabilityOverviewTeamEnvironmentJob) MarshalJSON() ([]byte,
 func (v *WorkloadVulnerabilityOverviewTeamEnvironmentJob) __premarshalJSON() (*__premarshalWorkloadVulnerabilityOverviewTeamEnvironmentJob, error) {
 	var retval __premarshalWorkloadVulnerabilityOverviewTeamEnvironmentJob
 
+	retval.VulnerabilityFindings = v.VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityFindings
 	retval.VulnerabilityOverview = v.VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityOverview
 	retval.Id = v.VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityWorkloadIdentityJob.Id
 	retval.Typename = v.VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityWorkloadIdentityJob.Typename
@@ -42180,6 +42610,11 @@ func (v *WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkl
 	return v.Typename
 }
 
+// GetVulnerabilityFindings returns WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication.VulnerabilityFindings, and is useful for accessing the field via an interface.
+func (v *WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication) GetVulnerabilityFindings() *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection {
+	return v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityFindings
+}
+
 // GetVulnerabilityOverview returns WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication.VulnerabilityOverview, and is useful for accessing the field via an interface.
 func (v *WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication) GetVulnerabilityOverview() *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityWorkloadOverview {
 	return v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityOverview
@@ -42233,6 +42668,8 @@ func (v *WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkl
 type __premarshalWorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication struct {
 	Typename *string `json:"__typename"`
 
+	VulnerabilityFindings *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection `json:"vulnerabilityFindings"`
+
 	VulnerabilityOverview *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityWorkloadOverview `json:"vulnerabilityOverview"`
 
 	Id string `json:"id"`
@@ -42256,6 +42693,7 @@ func (v *WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkl
 	var retval __premarshalWorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication
 
 	retval.Typename = v.Typename
+	retval.VulnerabilityFindings = v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityFindings
 	retval.VulnerabilityOverview = v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityOverview
 	retval.Id = v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityWorkloadIdentityApplication.Id
 	retval.Name = v.VulnerabilityWorkloadOverviewDetailsApplication.VulnerabilityWorkloadIdentityApplication.Name
@@ -42273,6 +42711,11 @@ type WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadE
 // GetTypename returns WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob.Typename, and is useful for accessing the field via an interface.
 func (v *WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob) GetTypename() *string {
 	return v.Typename
+}
+
+// GetVulnerabilityFindings returns WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob.VulnerabilityFindings, and is useful for accessing the field via an interface.
+func (v *WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob) GetVulnerabilityFindings() *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection {
+	return v.VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityFindings
 }
 
 // GetVulnerabilityOverview returns WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob.VulnerabilityOverview, and is useful for accessing the field via an interface.
@@ -42328,6 +42771,8 @@ func (v *WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkl
 type __premarshalWorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob struct {
 	Typename *string `json:"__typename"`
 
+	VulnerabilityFindings *VulnerabilityWorkloadOverviewDetailsVulnerabilityFindingsVulnerabilityFindingConnection `json:"vulnerabilityFindings"`
+
 	VulnerabilityOverview *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityWorkloadOverview `json:"vulnerabilityOverview"`
 
 	Id string `json:"id"`
@@ -42351,6 +42796,7 @@ func (v *WorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkl
 	var retval __premarshalWorkloadVulnerabilityOverviewsTeamWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob
 
 	retval.Typename = v.Typename
+	retval.VulnerabilityFindings = v.VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityFindings
 	retval.VulnerabilityOverview = v.VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityOverview
 	retval.Id = v.VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityWorkloadIdentityJob.Id
 	retval.Name = v.VulnerabilityWorkloadOverviewDetailsJob.VulnerabilityWorkloadIdentityJob.Name
@@ -43933,12 +44379,13 @@ func (v *__WorkloadVulnerabilityFindingsInput) GetAfter() *string { return v.Aft
 
 // __WorkloadVulnerabilityOverviewInput is used internally by genqlient
 type __WorkloadVulnerabilityOverviewInput struct {
-	Team        string                               `json:"team"`
-	Environment string                               `json:"environment"`
-	Name        string                               `json:"name"`
-	Application bool                                 `json:"application"`
-	Job         bool                                 `json:"job"`
-	Filter      *WorkloadVulnerabilityOverviewFilter `json:"filter"`
+	Team          string                               `json:"team"`
+	Environment   string                               `json:"environment"`
+	Name          string                               `json:"name"`
+	Application   bool                                 `json:"application"`
+	Job           bool                                 `json:"job"`
+	Filter        *WorkloadVulnerabilityOverviewFilter `json:"filter"`
+	FindingFilter *WorkloadVulnerabilityFindingsFilter `json:"findingFilter"`
 }
 
 // GetTeam returns __WorkloadVulnerabilityOverviewInput.Team, and is useful for accessing the field via an interface.
@@ -43961,13 +44408,19 @@ func (v *__WorkloadVulnerabilityOverviewInput) GetFilter() *WorkloadVulnerabilit
 	return v.Filter
 }
 
+// GetFindingFilter returns __WorkloadVulnerabilityOverviewInput.FindingFilter, and is useful for accessing the field via an interface.
+func (v *__WorkloadVulnerabilityOverviewInput) GetFindingFilter() *WorkloadVulnerabilityFindingsFilter {
+	return v.FindingFilter
+}
+
 // __WorkloadVulnerabilityOverviewsInput is used internally by genqlient
 type __WorkloadVulnerabilityOverviewsInput struct {
-	Team         string                               `json:"team"`
-	Environments []string                             `json:"environments"`
-	Labels       []LabelFilter                        `json:"labels"`
-	Filter       *WorkloadVulnerabilityOverviewFilter `json:"filter"`
-	After        *string                              `json:"after"`
+	Team          string                               `json:"team"`
+	Environments  []string                             `json:"environments"`
+	Labels        []LabelFilter                        `json:"labels"`
+	Filter        *WorkloadVulnerabilityOverviewFilter `json:"filter"`
+	FindingFilter *WorkloadVulnerabilityFindingsFilter `json:"findingFilter"`
+	After         *string                              `json:"after"`
 }
 
 // GetTeam returns __WorkloadVulnerabilityOverviewsInput.Team, and is useful for accessing the field via an interface.
@@ -43982,6 +44435,11 @@ func (v *__WorkloadVulnerabilityOverviewsInput) GetLabels() []LabelFilter { retu
 // GetFilter returns __WorkloadVulnerabilityOverviewsInput.Filter, and is useful for accessing the field via an interface.
 func (v *__WorkloadVulnerabilityOverviewsInput) GetFilter() *WorkloadVulnerabilityOverviewFilter {
 	return v.Filter
+}
+
+// GetFindingFilter returns __WorkloadVulnerabilityOverviewsInput.FindingFilter, and is useful for accessing the field via an interface.
+func (v *__WorkloadVulnerabilityOverviewsInput) GetFindingFilter() *WorkloadVulnerabilityFindingsFilter {
+	return v.FindingFilter
 }
 
 // GetAfter returns __WorkloadVulnerabilityOverviewsInput.After, and is useful for accessing the field via an interface.
@@ -48160,10 +48618,16 @@ const TeamVulnerabilityOverview_Operation = `
 query TeamVulnerabilityOverview ($team: Slug!, $filter: TeamVulnerabilityFindingsFilter!) {
 	team(slug: $team) {
 		vulnerabilityFindings(first: 1, filter: $filter) {
-			summary {
-				... VulnerabilitySelectionOverview
-			}
+			... VulnerabilityOverviewSelection
 		}
+	}
+}
+fragment VulnerabilityOverviewSelection on VulnerabilityFindingConnection {
+	summary {
+		... VulnerabilitySelectionOverview
+	}
+	facets {
+		... VulnerabilityFindingFacetDetails
 	}
 }
 fragment VulnerabilitySelectionOverview on VulnerabilitySelectionSummary {
@@ -48177,6 +48641,17 @@ fragment VulnerabilitySelectionOverview on VulnerabilitySelectionSummary {
 	}
 	coverage {
 		... VulnerabilityCoverageTotals
+	}
+}
+fragment VulnerabilityFindingFacetDetails on VulnerabilityFindingFacets {
+	countsBySeverity {
+		... VulnerabilitySeverityBuckets
+	}
+	fixableFindings
+	knownExploitedFindings
+	packageTypes {
+		value
+		count
 	}
 }
 fragment VulnerabilitySeverityBuckets on VulnerabilitySeverityCounts {
@@ -48828,7 +49303,7 @@ func WorkloadVulnerabilityFindings(
 
 // The query executed by WorkloadVulnerabilityOverview.
 const WorkloadVulnerabilityOverview_Operation = `
-query WorkloadVulnerabilityOverview ($team: Slug!, $environment: String!, $name: String!, $application: Boolean!, $job: Boolean!, $filter: WorkloadVulnerabilityOverviewFilter) {
+query WorkloadVulnerabilityOverview ($team: Slug!, $environment: String!, $name: String!, $application: Boolean!, $job: Boolean!, $filter: WorkloadVulnerabilityOverviewFilter, $findingFilter: WorkloadVulnerabilityFindingsFilter) {
 	team(slug: $team) {
 		environment(name: $environment) {
 			application(name: $name) @include(if: $application) {
@@ -48842,6 +49317,11 @@ query WorkloadVulnerabilityOverview ($team: Slug!, $environment: String!, $name:
 }
 fragment VulnerabilityWorkloadOverviewDetails on Workload {
 	... VulnerabilityWorkloadIdentity
+	vulnerabilityFindings(first: 1, filter: $findingFilter) {
+		facets {
+			... VulnerabilityFindingFacetDetails
+		}
+	}
 	vulnerabilityOverview(filter: $filter) {
 		findingCount
 		uniqueVulnerabilityCount
@@ -48865,6 +49345,17 @@ fragment VulnerabilityWorkloadIdentity on Workload {
 		environment {
 			name
 		}
+	}
+}
+fragment VulnerabilityFindingFacetDetails on VulnerabilityFindingFacets {
+	countsBySeverity {
+		... VulnerabilitySeverityBuckets
+	}
+	fixableFindings
+	knownExploitedFindings
+	packageTypes {
+		value
+		count
 	}
 }
 fragment VulnerabilitySeverityBuckets on VulnerabilitySeverityCounts {
@@ -48892,17 +49383,19 @@ func WorkloadVulnerabilityOverview(
 	application bool,
 	job bool,
 	filter *WorkloadVulnerabilityOverviewFilter,
+	findingFilter *WorkloadVulnerabilityFindingsFilter,
 ) (data_ *WorkloadVulnerabilityOverviewResponse, err_ error) {
 	req_ := &graphql.Request{
 		OpName: "WorkloadVulnerabilityOverview",
 		Query:  WorkloadVulnerabilityOverview_Operation,
 		Variables: &__WorkloadVulnerabilityOverviewInput{
-			Team:        team,
-			Environment: environment,
-			Name:        name,
-			Application: application,
-			Job:         job,
-			Filter:      filter,
+			Team:          team,
+			Environment:   environment,
+			Name:          name,
+			Application:   application,
+			Job:           job,
+			Filter:        filter,
+			FindingFilter: findingFilter,
 		},
 	}
 
@@ -48920,7 +49413,7 @@ func WorkloadVulnerabilityOverview(
 
 // The query executed by WorkloadVulnerabilityOverviews.
 const WorkloadVulnerabilityOverviews_Operation = `
-query WorkloadVulnerabilityOverviews ($team: Slug!, $environments: [String!], $labels: [LabelFilter!], $filter: WorkloadVulnerabilityOverviewFilter, $after: Cursor) {
+query WorkloadVulnerabilityOverviews ($team: Slug!, $environments: [String!], $labels: [LabelFilter!], $filter: WorkloadVulnerabilityOverviewFilter, $findingFilter: WorkloadVulnerabilityFindingsFilter, $after: Cursor) {
 	team(slug: $team) {
 		workloads(first: 200, after: $after, filter: {environments:$environments,labels:$labels}) {
 			edges {
@@ -48937,6 +49430,11 @@ query WorkloadVulnerabilityOverviews ($team: Slug!, $environments: [String!], $l
 }
 fragment VulnerabilityWorkloadOverviewDetails on Workload {
 	... VulnerabilityWorkloadIdentity
+	vulnerabilityFindings(first: 1, filter: $findingFilter) {
+		facets {
+			... VulnerabilityFindingFacetDetails
+		}
+	}
 	vulnerabilityOverview(filter: $filter) {
 		findingCount
 		uniqueVulnerabilityCount
@@ -48966,6 +49464,17 @@ fragment VulnerabilityWorkloadIdentity on Workload {
 		}
 	}
 }
+fragment VulnerabilityFindingFacetDetails on VulnerabilityFindingFacets {
+	countsBySeverity {
+		... VulnerabilitySeverityBuckets
+	}
+	fixableFindings
+	knownExploitedFindings
+	packageTypes {
+		value
+		count
+	}
+}
 fragment VulnerabilitySeverityBuckets on VulnerabilitySeverityCounts {
 	critical
 	high
@@ -48989,17 +49498,19 @@ func WorkloadVulnerabilityOverviews(
 	environments []string,
 	labels []LabelFilter,
 	filter *WorkloadVulnerabilityOverviewFilter,
+	findingFilter *WorkloadVulnerabilityFindingsFilter,
 	after *string,
 ) (data_ *WorkloadVulnerabilityOverviewsResponse, err_ error) {
 	req_ := &graphql.Request{
 		OpName: "WorkloadVulnerabilityOverviews",
 		Query:  WorkloadVulnerabilityOverviews_Operation,
 		Variables: &__WorkloadVulnerabilityOverviewsInput{
-			Team:         team,
-			Environments: environments,
-			Labels:       labels,
-			Filter:       filter,
-			After:        after,
+			Team:          team,
+			Environments:  environments,
+			Labels:        labels,
+			Filter:        filter,
+			FindingFilter: findingFilter,
+			After:         after,
 		},
 	}
 
