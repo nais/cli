@@ -174,6 +174,24 @@ retain the other conditions; no ready workload can hide an unready one.
 Both tools only read Nais data. They do not change source, build, deploy or suppress
 findings. Require evidence and explicit approval for suppression.
 
+#### Major-version migration
+
+The vulnerability CLI commands keep their names but now use findings exclusively:
+`nais vulns summary`, `nais vulns list summary`, `nais vulns list all` and
+`nais vulns search`. The `--summary-mode`, `--list-mode` and `--search-mode` flags
+are removed. Ordering, output, team/environment, `--my-teams`, `--all-teams` and
+`--references` flags remain on the commands that support them.
+
+Scripts must migrate from legacy risk-score/SBOM summaries and CVSS-oriented
+list/search records to the findings, advisory and coverage JSON fields. CLI reads
+exclude suppressed findings; the MCP report includes them. These counts are not
+interchangeable.
+
+The MCP payloads no longer expose legacy image IDs/tags, SBOM summaries, priority
+buckets or reported latest versions. Status returns coverage, not vulnerability
+counts. Deploy the findings/coverage API contract before releasing this CLI.
+Rollback uses the previous CLI release.
+
 #### Current API gaps
 
 The report exposes advisory aliases when available, but not withdrawal metadata
