@@ -38173,11 +38173,25 @@ func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFinding
 type VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication struct {
 	Typename                                 *string `json:"__typename"`
 	VulnerabilityWorkloadIdentityApplication `json:"-"`
+	// Interface for workloads.
+	SuppressedFindings *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview `json:"suppressedFindings"`
+	// Interface for workloads.
+	ActiveFindings *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview `json:"activeFindings"`
 }
 
 // GetTypename returns VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication.Typename, and is useful for accessing the field via an interface.
 func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication) GetTypename() *string {
 	return v.Typename
+}
+
+// GetSuppressedFindings returns VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication.SuppressedFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication) GetSuppressedFindings() *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview {
+	return v.SuppressedFindings
+}
+
+// GetActiveFindings returns VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication.ActiveFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication) GetActiveFindings() *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview {
+	return v.ActiveFindings
 }
 
 // GetId returns VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication.Id, and is useful for accessing the field via an interface.
@@ -38228,6 +38242,10 @@ func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFinding
 type __premarshalVulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication struct {
 	Typename *string `json:"__typename"`
 
+	SuppressedFindings *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview `json:"suppressedFindings"`
+
+	ActiveFindings *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview `json:"activeFindings"`
+
 	Id string `json:"id"`
 
 	Name string `json:"name"`
@@ -38249,6 +38267,8 @@ func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFinding
 	var retval __premarshalVulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication
 
 	retval.Typename = v.Typename
+	retval.SuppressedFindings = v.SuppressedFindings
+	retval.ActiveFindings = v.ActiveFindings
 	retval.Id = v.VulnerabilityWorkloadIdentityApplication.Id
 	retval.Name = v.VulnerabilityWorkloadIdentityApplication.Name
 	retval.Team = v.VulnerabilityWorkloadIdentityApplication.Team
@@ -38260,11 +38280,25 @@ func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFinding
 type VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob struct {
 	Typename                         *string `json:"__typename"`
 	VulnerabilityWorkloadIdentityJob `json:"-"`
+	// Interface for workloads.
+	SuppressedFindings *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview `json:"suppressedFindings"`
+	// Interface for workloads.
+	ActiveFindings *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview `json:"activeFindings"`
 }
 
 // GetTypename returns VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob.Typename, and is useful for accessing the field via an interface.
 func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob) GetTypename() *string {
 	return v.Typename
+}
+
+// GetSuppressedFindings returns VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob.SuppressedFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob) GetSuppressedFindings() *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview {
+	return v.SuppressedFindings
+}
+
+// GetActiveFindings returns VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob.ActiveFindings, and is useful for accessing the field via an interface.
+func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob) GetActiveFindings() *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview {
+	return v.ActiveFindings
 }
 
 // GetId returns VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob.Id, and is useful for accessing the field via an interface.
@@ -38315,6 +38349,10 @@ func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFinding
 type __premarshalVulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob struct {
 	Typename *string `json:"__typename"`
 
+	SuppressedFindings *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview `json:"suppressedFindings"`
+
+	ActiveFindings *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview `json:"activeFindings"`
+
 	Id string `json:"id"`
 
 	Name string `json:"name"`
@@ -38336,6 +38374,8 @@ func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFinding
 	var retval __premarshalVulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeJob
 
 	retval.Typename = v.Typename
+	retval.SuppressedFindings = v.SuppressedFindings
+	retval.ActiveFindings = v.ActiveFindings
 	retval.Id = v.VulnerabilityWorkloadIdentityJob.Id
 	retval.Name = v.VulnerabilityWorkloadIdentityJob.Name
 	retval.Team = v.VulnerabilityWorkloadIdentityJob.Team
@@ -38356,6 +38396,16 @@ type VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConn
 	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
 	GetTypename() *string
 	VulnerabilityWorkloadIdentity
+	// GetSuppressedFindings returns the interface-field "vulnerabilityOverview" from its implementation.
+	// The GraphQL interface field's documentation follows.
+	//
+	// Interface for workloads.
+	GetSuppressedFindings() *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview
+	// GetActiveFindings returns the interface-field "vulnerabilityOverview" from its implementation.
+	// The GraphQL interface field's documentation follows.
+	//
+	// Interface for workloads.
+	GetActiveFindings() *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview
 }
 
 func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeApplication) implementsGraphQLInterfaceVulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkload() {
@@ -38426,6 +38476,34 @@ func __marshalVulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFi
 		return nil, fmt.Errorf(
 			`unexpected concrete type for VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkload: "%T"`, v)
 	}
+}
+
+// VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview includes the requested fields of the GraphQL type VulnerabilityWorkloadOverview.
+// The GraphQL type's documentation follows.
+//
+// Counts for one workload's current image after finding filters, with unfiltered scan coverage.
+type VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview struct {
+	// Matching package/vulnerability occurrences.
+	FindingCount *int `json:"findingCount"`
+}
+
+// GetFindingCount returns VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview.FindingCount, and is useful for accessing the field via an interface.
+func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadActiveFindingsVulnerabilityWorkloadOverview) GetFindingCount() *int {
+	return v.FindingCount
+}
+
+// VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview includes the requested fields of the GraphQL type VulnerabilityWorkloadOverview.
+// The GraphQL type's documentation follows.
+//
+// Counts for one workload's current image after finding filters, with unfiltered scan coverage.
+type VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview struct {
+	// Matching package/vulnerability occurrences.
+	FindingCount *int `json:"findingCount"`
+}
+
+// GetFindingCount returns VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview.FindingCount, and is useful for accessing the field via an interface.
+func (v *VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionEdgesWorkloadEdgeNodeWorkloadSuppressedFindingsVulnerabilityWorkloadOverview) GetFindingCount() *int {
+	return v.FindingCount
 }
 
 // VulnerabilityAdvisoryWorkloadsVulnerabilityFindingsVulnerabilityFindingConnectionAffectedWorkloadsWorkloadConnectionPageInfo includes the requested fields of the GraphQL type PageInfo.
@@ -44221,9 +44299,12 @@ func (v *__ViewSecretValuesInput) GetInput() ViewSecretValuesInput { return v.In
 
 // __VulnerabilityAdvisoryWorkloadsInput is used internally by genqlient
 type __VulnerabilityAdvisoryWorkloadsInput struct {
-	Identifier string                      `json:"identifier"`
-	Filter     VulnerabilityFindingsFilter `json:"filter"`
-	After      *string                     `json:"after"`
+	Identifier       string                               `json:"identifier"`
+	Filter           VulnerabilityFindingsFilter          `json:"filter"`
+	After            *string                              `json:"after"`
+	WithSuppression  bool                                 `json:"withSuppression"`
+	SuppressedFilter *WorkloadVulnerabilityOverviewFilter `json:"suppressedFilter"`
+	ActiveFilter     *WorkloadVulnerabilityOverviewFilter `json:"activeFilter"`
 }
 
 // GetIdentifier returns __VulnerabilityAdvisoryWorkloadsInput.Identifier, and is useful for accessing the field via an interface.
@@ -44236,6 +44317,19 @@ func (v *__VulnerabilityAdvisoryWorkloadsInput) GetFilter() VulnerabilityFinding
 
 // GetAfter returns __VulnerabilityAdvisoryWorkloadsInput.After, and is useful for accessing the field via an interface.
 func (v *__VulnerabilityAdvisoryWorkloadsInput) GetAfter() *string { return v.After }
+
+// GetWithSuppression returns __VulnerabilityAdvisoryWorkloadsInput.WithSuppression, and is useful for accessing the field via an interface.
+func (v *__VulnerabilityAdvisoryWorkloadsInput) GetWithSuppression() bool { return v.WithSuppression }
+
+// GetSuppressedFilter returns __VulnerabilityAdvisoryWorkloadsInput.SuppressedFilter, and is useful for accessing the field via an interface.
+func (v *__VulnerabilityAdvisoryWorkloadsInput) GetSuppressedFilter() *WorkloadVulnerabilityOverviewFilter {
+	return v.SuppressedFilter
+}
+
+// GetActiveFilter returns __VulnerabilityAdvisoryWorkloadsInput.ActiveFilter, and is useful for accessing the field via an interface.
+func (v *__VulnerabilityAdvisoryWorkloadsInput) GetActiveFilter() *WorkloadVulnerabilityOverviewFilter {
+	return v.ActiveFilter
+}
 
 // __WorkloadVulnerabilityFindingsInput is used internally by genqlient
 type __WorkloadVulnerabilityFindingsInput struct {
@@ -48879,7 +48973,7 @@ func ViewSecretValues(
 
 // The query executed by VulnerabilityAdvisoryWorkloads.
 const VulnerabilityAdvisoryWorkloads_Operation = `
-query VulnerabilityAdvisoryWorkloads ($identifier: String!, $filter: VulnerabilityFindingsFilter!, $after: Cursor) {
+query VulnerabilityAdvisoryWorkloads ($identifier: String!, $filter: VulnerabilityFindingsFilter!, $after: Cursor, $withSuppression: Boolean!, $suppressedFilter: WorkloadVulnerabilityOverviewFilter, $activeFilter: WorkloadVulnerabilityOverviewFilter) {
 	vulnerability(identifier: $identifier) {
 		... VulnerabilityAdvisory
 	}
@@ -48889,6 +48983,12 @@ query VulnerabilityAdvisoryWorkloads ($identifier: String!, $filter: Vulnerabili
 				node {
 					__typename
 					... VulnerabilityWorkloadIdentity
+					suppressedFindings: vulnerabilityOverview(filter: $suppressedFilter) @include(if: $withSuppression) {
+						findingCount
+					}
+					activeFindings: vulnerabilityOverview(filter: $activeFilter) @include(if: $withSuppression) {
+						findingCount
+					}
 				}
 			}
 			pageInfo {
@@ -48938,14 +49038,20 @@ func VulnerabilityAdvisoryWorkloads(
 	identifier string,
 	filter VulnerabilityFindingsFilter,
 	after *string,
+	withSuppression bool,
+	suppressedFilter *WorkloadVulnerabilityOverviewFilter,
+	activeFilter *WorkloadVulnerabilityOverviewFilter,
 ) (data_ *VulnerabilityAdvisoryWorkloadsResponse, err_ error) {
 	req_ := &graphql.Request{
 		OpName: "VulnerabilityAdvisoryWorkloads",
 		Query:  VulnerabilityAdvisoryWorkloads_Operation,
 		Variables: &__VulnerabilityAdvisoryWorkloadsInput{
-			Identifier: identifier,
-			Filter:     filter,
-			After:      after,
+			Identifier:       identifier,
+			Filter:           filter,
+			After:            after,
+			WithSuppression:  withSuppression,
+			SuppressedFilter: suppressedFilter,
+			ActiveFilter:     activeFilter,
 		},
 	}
 
