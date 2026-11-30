@@ -109,8 +109,11 @@ Set `"include_details": true` when individual advisories, EPSS/known-exploited s
 reasons are needed. This adds full findings alongside the same package overview.
 
 Image digests, per-workload coverage and overview counts, and latest deployment
-metadata are included in either mode. Both overview and finding reads explicitly
-include suppressions (`include_suppressed: true`). Detailed findings retain
+metadata are included in either mode. Both overview and finding reads include
+suppressions by default (`include_suppressed: true`). Set `suppressed` to `exclude`
+or `only` to change both selections. `only` also returns `suppressed_filter: "ONLY"`;
+`include_suppressed: true` alone does not distinguish all findings from only
+assessed findings. Detailed findings retain
 team/environment/workload/image/package identity and each workload's assessment.
 Shared images are grouped by image name and digest,
 falling back to name and tag with a warning when the digest is unavailable.
@@ -119,6 +122,11 @@ and no findings.
 Finding fetches check workload and image identity on every page, including empty
 pages. The selected workloads and images are checked again before returning.
 Detected changes fail the report; these checks are not an atomic snapshot.
+
+The report accepts `severities`, `package` (PURL or package key), `package_type`,
+`only_with_fix` and `only_known_exploited`. These filters apply to overview counts,
+package summaries and details, not scan coverage. `labels` accepts `KEY=VALUE`
+strings and narrows the selected workloads. All labels must match.
 
 Compare deployed versions with the current source and build configuration before
 upgrading: source may already be fixed and only need a rebuild/deploy. Latest
@@ -181,10 +189,14 @@ The vulnerability CLI commands keep their names but now use findings exclusively
 `nais vulns search`. The `--summary-mode`, `--list-mode` and `--search-mode` flags
 are removed. Ordering, output, team/environment, `--my-teams`, `--all-teams` and
 `--references` flags remain on the commands that support them.
+The commands also accept `--severity` (repeatable), `--package`, `--package-type`,
+`--only-with-fix`, `--only-known-exploited`, `--label` (repeatable) and
+`--suppressed=exclude|include|only`. CLI defaults to `exclude`; MCP report defaults
+to `include`. JSON identifies an `only` selection with `suppressed_filter: "ONLY"`.
 
 Scripts must migrate from legacy risk-score/SBOM summaries and CVSS-oriented
 list/search records to the findings, advisory and coverage JSON fields. CLI reads
-exclude suppressed findings; the MCP report includes them. These counts are not
+exclude suppressed findings by default; the MCP report includes them by default. These counts are not
 interchangeable.
 
 The MCP payloads no longer expose legacy image IDs/tags, SBOM summaries, priority

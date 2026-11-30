@@ -43131,6 +43131,7 @@ type __MCPVulnerabilityTargetsInput struct {
 	Team         string                               `json:"team"`
 	Name         string                               `json:"name"`
 	Environments []string                             `json:"environments"`
+	Labels       []LabelFilter                        `json:"labels"`
 	After        *string                              `json:"after"`
 	Applications bool                                 `json:"applications"`
 	Jobs         bool                                 `json:"jobs"`
@@ -43146,6 +43147,9 @@ func (v *__MCPVulnerabilityTargetsInput) GetName() string { return v.Name }
 
 // GetEnvironments returns __MCPVulnerabilityTargetsInput.Environments, and is useful for accessing the field via an interface.
 func (v *__MCPVulnerabilityTargetsInput) GetEnvironments() []string { return v.Environments }
+
+// GetLabels returns __MCPVulnerabilityTargetsInput.Labels, and is useful for accessing the field via an interface.
+func (v *__MCPVulnerabilityTargetsInput) GetLabels() []LabelFilter { return v.Labels }
 
 // GetAfter returns __MCPVulnerabilityTargetsInput.After, and is useful for accessing the field via an interface.
 func (v *__MCPVulnerabilityTargetsInput) GetAfter() *string { return v.After }
@@ -46848,9 +46852,9 @@ func ListUsers(
 
 // The query executed by MCPVulnerabilityTargets.
 const MCPVulnerabilityTargets_Operation = `
-query MCPVulnerabilityTargets ($team: Slug!, $name: String!, $environments: [String!], $after: Cursor, $applications: Boolean!, $jobs: Boolean!, $filter: WorkloadVulnerabilityOverviewFilter, $overview: Boolean!) {
+query MCPVulnerabilityTargets ($team: Slug!, $name: String!, $environments: [String!], $labels: [LabelFilter!], $after: Cursor, $applications: Boolean!, $jobs: Boolean!, $filter: WorkloadVulnerabilityOverviewFilter, $overview: Boolean!) {
 	team(slug: $team) {
-		applications(first: 50, after: $after, filter: {name:$name,environments:$environments}) @include(if: $applications) {
+		applications(first: 50, after: $after, filter: {name:$name,environments:$environments,labels:$labels}) @include(if: $applications) {
 			nodes {
 				... MCPVulnerabilityTarget
 			}
@@ -46858,7 +46862,7 @@ query MCPVulnerabilityTargets ($team: Slug!, $name: String!, $environments: [Str
 				... VulnerabilityPage
 			}
 		}
-		jobs(first: 50, after: $after, filter: {name:$name,environments:$environments}) @include(if: $jobs) {
+		jobs(first: 50, after: $after, filter: {name:$name,environments:$environments,labels:$labels}) @include(if: $jobs) {
 			nodes {
 				... MCPVulnerabilityTarget
 			}
@@ -46939,6 +46943,7 @@ func MCPVulnerabilityTargets(
 	team string,
 	name string,
 	environments []string,
+	labels []LabelFilter,
 	after *string,
 	applications bool,
 	jobs bool,
@@ -46952,6 +46957,7 @@ func MCPVulnerabilityTargets(
 			Team:         team,
 			Name:         name,
 			Environments: environments,
+			Labels:       labels,
 			After:        after,
 			Applications: applications,
 			Jobs:         jobs,

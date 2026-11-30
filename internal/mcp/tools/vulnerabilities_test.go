@@ -15,21 +15,86 @@ import (
 )
 
 type reportTestVariables struct {
-	Team         string   `json:"team"`
-	Name         string   `json:"name"`
-	Environment  string   `json:"environment"`
-	Environments []string `json:"environments"`
-	After        *string  `json:"after"`
-	Applications bool     `json:"applications"`
-	Jobs         bool     `json:"jobs"`
-	Overview     bool     `json:"overview"`
+	Team         string           `json:"team"`
+	Name         string           `json:"name"`
+	Environment  string           `json:"environment"`
+	Environments []string         `json:"environments"`
+	Labels       []map[string]any `json:"labels"`
+	After        *string          `json:"after"`
+	Applications bool             `json:"applications"`
+	Jobs         bool             `json:"jobs"`
+	Overview     bool             `json:"overview"`
 	Filter       struct {
-		Suppressed string `json:"suppressed"`
+		Suppressed         string   `json:"suppressed"`
+		Severities         []string `json:"severities"`
+		Package            *string  `json:"package"`
+		PackageType        *string  `json:"packageType"`
+		OnlyWithFix        *bool    `json:"onlyWithFix"`
+		OnlyKnownExploited *bool    `json:"onlyKnownExploited"`
 	} `json:"filter"`
 	Order struct {
 		Field     string `json:"field"`
 		Direction string `json:"direction"`
 	} `json:"order"`
+}
+
+func TestWorkloadVulnerabilityReportFilters(t *testing.T) {
+	for _, suppressed := range []string{"exclude", "include", "only"} {
+		t.Run(suppressed, func(t *testing.T) {
+			node := findingReportTestNode("application", "dev-gcp", "registry/oracleverk", "tag", new("sha256:1"))
+			discoveries, pages := 0, 0
+			client := reportTestClient(func(_ context.Context, operation string, vars reportTestVariables) (any, error) {
+				filter := vars.Filter
+				if filter.Suppressed != strings.ToUpper(suppressed) || !reflect.DeepEqual(filter.Severities, []string{"CRITICAL", "HIGH"}) ||
+					filter.Package == nil || *filter.Package != "pkg:npm/example" ||
+					filter.PackageType == nil || *filter.PackageType != "npm" ||
+					filter.OnlyWithFix == nil || !*filter.OnlyWithFix || filter.OnlyKnownExploited == nil || !*filter.OnlyKnownExploited {
+					t.Fatalf("filter not forwarded to %s: %+v", operation, vars)
+				}
+				if operation == "MCPVulnerabilityTargets" {
+					discoveries++
+					if !reflect.DeepEqual(vars.Labels, []map[string]any{{"key": "app", "value": "example"}}) {
+						t.Fatalf("labels = %v", vars.Labels)
+					}
+					return map[string]any{"team": map[string]any{"applications": reportTestConnection([]any{node}, false, nil)}}, nil
+				}
+				pages++
+				if vars.After == nil {
+					return findingReportTestPage(node, []any{findingReportTestFinding(node, "CVE-1", "pkg:npm/example@1", new("2"), nil)}, true, new("next")), nil
+				}
+				return findingReportTestPage(node, []any{}, false, nil), nil
+			})
+			report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
+				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "application"},
+				FindingFilters: vulnerability.FindingFilters{
+					Suppressed: suppressed, Severities: []string{"critical", "high"},
+					Package: "pkg:npm/example", PackageType: "npm", OnlyWithFix: true, OnlyKnownExploited: true,
+					Labels: []string{"app=example"},
+				},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if discoveries != 2 || pages != 2 || report.IncludeSuppressed != (suppressed != "exclude") ||
+				(report.SuppressedFilter == "ONLY") != (suppressed == "only") {
+				t.Errorf("report=%+v discovery=%d finding pages=%d", report, discoveries, pages)
+			}
+		})
+	}
+}
+
+func TestWorkloadVulnerabilityReportInvalidFilters(t *testing.T) {
+	client := reportTestClient(func(context.Context, string, reportTestVariables) (any, error) {
+		t.Fatal("invalid filter accessed API")
+		return nil, nil
+	})
+	for _, filter := range []vulnerability.FindingFilters{
+		{Suppressed: "legacy"}, {Severities: []string{"urgent"}}, {Labels: []string{"missing-value"}},
+	} {
+		if _, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{FindingFilters: filter}); err == nil {
+			t.Errorf("invalid filter accepted: %+v", filter)
+		}
+	}
 }
 
 type reportTestClient func(context.Context, string, reportTestVariables) (any, error)
