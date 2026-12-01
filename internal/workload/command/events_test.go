@@ -85,7 +85,7 @@ func TestRenderEmptyEventsPage(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var stdout strings.Builder
-			out := naistrix.NewOutputWriter(&stdout, new(naistrix.Count))
+			out := naistrix.NewOutputWriter(&stdout, &stdout, new(naistrix.Count))
 			if err := RenderEvents(out, &workload.EventsPage{}, workload.EventQuery{After: tt.after}, false); err != nil {
 				t.Fatal(err)
 			}
@@ -105,7 +105,7 @@ func TestRenderEventsNextPageShellRoundTrip(t *testing.T) {
 		From:   &from, To: to, NextAfter: &cursor,
 	}
 	var stdout strings.Builder
-	out := naistrix.NewOutputWriter(&stdout, new(naistrix.Count))
+	out := naistrix.NewOutputWriter(&stdout, &stdout, new(naistrix.Count))
 	if err := RenderEvents(out, page, workload.EventQuery{Limit: 20}, false); err != nil {
 		t.Fatal(err)
 	}

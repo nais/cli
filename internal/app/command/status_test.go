@@ -29,7 +29,7 @@ func TestRenderStatusShowsInstanceReadinessAndLastExit(t *testing.T) {
 	}
 
 	var stdout strings.Builder
-	out := naistrix.NewOutputWriter(&stdout, new(naistrix.Count))
+	out := naistrix.NewOutputWriter(&stdout, &stdout, new(naistrix.Count))
 	if err := renderStatus(out, status); err != nil {
 		t.Fatal(err)
 	}

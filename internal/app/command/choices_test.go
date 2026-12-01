@@ -261,8 +261,8 @@ func TestApplicationNameChoices(t *testing.T) {
 					defer server.Close()
 					t.Setenv("NAIS_API_LOCAL_HOST", strings.TrimPrefix(server.URL, "http://"))
 					t.Setenv("HOME", t.TempDir())
-					var output bytes.Buffer
-					app, global, err := naistrix.NewApplication("test", "Test application choices", "test", naistrix.ApplicationWithWriter(&output))
+					var output, diagnostics bytes.Buffer
+					app, global, err := naistrix.NewApplication("test", "Test application choices", "test", naistrix.ApplicationWithWriter(&output), naistrix.ApplicationWithDiagnosticWriter(&diagnostics))
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -348,8 +348,13 @@ func TestApplicationNameChoices(t *testing.T) {
 						if !strings.Contains(output.String(), "orders") || !strings.Contains(output.String(), "dev") {
 							t.Errorf("incorrect command output: %q", output.String())
 						}
-						if action == "status" && (!strings.Contains(output.String(), "Quota prevented instance creation.") || !strings.Contains(output.String(), "Disabled (0 current, 0 desired)")) {
-							t.Errorf("status omitted rollout or scaling without groups: %q", output.String())
+						if action == "status" {
+							if !strings.Contains(diagnostics.String(), "Quota prevented instance creation.") {
+								t.Errorf("status omitted rollout warning without groups: %q", diagnostics.String())
+							}
+							if !strings.Contains(output.String(), "Disabled (0 current, 0 desired)") {
+								t.Errorf("status omitted scaling without groups: %q", output.String())
+							}
 						}
 					}
 					var wantOperations []string
