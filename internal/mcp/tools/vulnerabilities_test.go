@@ -101,7 +101,7 @@ func TestWorkloadVulnerabilityReportInvalidFilters(t *testing.T) {
 		return nil, nil
 	})
 	for _, filter := range []vulnerability.FindingFilters{
-		{Suppressed: "legacy"}, {Severities: []string{"urgent"}}, {Labels: []string{"missing-value"}},
+		{Suppressed: "legacy"}, {Severities: []string{"urgent"}}, {Labels: []string{"missing-value"}}, {Package: "stdlib"},
 	} {
 		if _, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{FindingFilters: filter}); err == nil {
 			t.Errorf("invalid filter accepted: %+v", filter)
@@ -143,10 +143,6 @@ func reportTestNode(name, environment, imageName, tag string, digest *string) ma
 		"name": name, "teamEnvironment": map[string]any{"environment": map[string]any{"name": environment}},
 		"image": map[string]any{
 			"id": "image-id", "name": imageName, "tag": tag, "digest": digest,
-			"sbom": map[string]any{"status": "READY"},
-			"vulnerabilitySummary": map[string]any{
-				"total": 3, "lastUpdated": "2026-11-16T09:00:00Z",
-			},
 		},
 		"deployments": map[string]any{"nodes": []any{
 			map[string]any{"repository": "nais/oracleverk", "commitSha": "deployed-commit", "createdAt": "2026-09-14T20:03:00Z"},

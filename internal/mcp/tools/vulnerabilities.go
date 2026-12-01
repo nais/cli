@@ -98,6 +98,7 @@ Use explicit environments when checking a rollout subset. Different expected dig
 }
 
 func (t *toolContext) handleGetWorkloadVulnerabilityReport(ctx context.Context, _ mcp.CallToolRequest, args GetWorkloadVulnerabilityReportInput) (GetWorkloadVulnerabilityReportOutput, error) {
+	trimVulnerabilityWorkloadTarget(&args.VulnerabilityWorkloadTarget)
 	if err := args.Validate(); err != nil {
 		return GetWorkloadVulnerabilityReportOutput{}, err
 	}
@@ -109,6 +110,7 @@ func (t *toolContext) handleGetWorkloadVulnerabilityReport(ctx context.Context, 
 }
 
 func (t *toolContext) handleGetWorkloadVulnerabilityStatus(ctx context.Context, _ mcp.CallToolRequest, args GetWorkloadVulnerabilityStatusInput) (GetWorkloadVulnerabilityStatusOutput, error) {
+	trimVulnerabilityWorkloadTarget(&args.VulnerabilityWorkloadTarget)
 	digest, err := normalizeExpectedDigest(args.ExpectedDigest)
 	if err != nil {
 		return GetWorkloadVulnerabilityStatusOutput{}, err
@@ -119,6 +121,10 @@ func (t *toolContext) handleGetWorkloadVulnerabilityStatus(ctx context.Context, 
 		return GetWorkloadVulnerabilityStatusOutput{}, err
 	}
 	return getWorkloadVulnerabilityStatus(ctx, client, args)
+}
+
+func trimVulnerabilityWorkloadTarget(args *VulnerabilityWorkloadTarget) {
+	args.Team, args.Name = strings.TrimSpace(args.Team), strings.TrimSpace(args.Name)
 }
 
 func (t *toolContext) vulnerabilityClient(ctx context.Context, args VulnerabilityWorkloadTarget) (graphql.Client, error) {
