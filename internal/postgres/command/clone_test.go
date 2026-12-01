@@ -237,6 +237,7 @@ func TestGetShowsCloneProgress(t *testing.T) {
 		{"in progress", `{"sourcePostgres":"orders","targetTime":"2026-11-12T10:00:00Z","completed":false,"failureMessage":null}`, []string{"Cloned from:", "orders", "Clone point:", "In progress"}},
 		{"completed", `{"sourcePostgres":"orders","targetTime":"2026-11-12T10:00:00Z","completed":true,"failureMessage":null}`, []string{"Completed"}},
 		{"failed", `{"sourcePostgres":"orders","targetTime":"2026-11-12T10:00:00Z","completed":false,"failureMessage":"archive missing"}`, []string{"Failed: archive missing"}},
+		{"restored from backup", `{"sourcePostgres":"orders","targetTime":null,"backupName":"orders-backup","completed":true,"failureMessage":null}`, []string{"Restored from:", "orders-backup (backup of orders)", "Restore status:", "Completed"}},
 		{"not restored", `null`, []string{"Version:"}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
