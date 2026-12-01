@@ -22600,6 +22600,8 @@ type GetPostgresTeamEnvironmentPostgresRecovery struct {
 	SourcePostgres string `json:"sourcePostgres"`
 	// The point in time restored to, when restored using point-in-time recovery.
 	TargetTime *time.Time `json:"targetTime"`
+	// Name of the standalone backup restored from, when restored from a standalone backup.
+	BackupName *string `json:"backupName"`
 	// True once the database is independent of the source and has its own backup.
 	Completed bool `json:"completed"`
 	// Why recovery failed, if it did.
@@ -22613,6 +22615,9 @@ func (v *GetPostgresTeamEnvironmentPostgresRecovery) GetSourcePostgres() string 
 
 // GetTargetTime returns GetPostgresTeamEnvironmentPostgresRecovery.TargetTime, and is useful for accessing the field via an interface.
 func (v *GetPostgresTeamEnvironmentPostgresRecovery) GetTargetTime() *time.Time { return v.TargetTime }
+
+// GetBackupName returns GetPostgresTeamEnvironmentPostgresRecovery.BackupName, and is useful for accessing the field via an interface.
+func (v *GetPostgresTeamEnvironmentPostgresRecovery) GetBackupName() *string { return v.BackupName }
 
 // GetCompleted returns GetPostgresTeamEnvironmentPostgresRecovery.Completed, and is useful for accessing the field via an interface.
 func (v *GetPostgresTeamEnvironmentPostgresRecovery) GetCompleted() bool { return v.Completed }
@@ -48375,6 +48380,7 @@ query GetPostgres ($team: Slug!, $environment: String!, $postgres: String!) {
 				recovery {
 					sourcePostgres
 					targetTime
+					backupName
 					completed
 					failureMessage
 				}
