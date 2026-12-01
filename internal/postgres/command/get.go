@@ -43,7 +43,8 @@ func (r postgresRecovery) targetTimeLocal() string {
 
 type postgresRecovery struct {
 	Source         string  `json:"source"`
-	TargetTime     string  `json:"targetTime"`
+	TargetTime     string  `json:"targetTime,omitempty"`
+	BackupName     string  `json:"backupName,omitempty"`
 	Completed      bool    `json:"completed"`
 	FailureMessage *string `json:"failureMessage"`
 }
@@ -97,7 +98,10 @@ func instanceGetCommand(parent *flag.Postgres) *naistrix.Command {
 				detail.Labels = append(detail.Labels, postgresLabel{Key: label.Key, Value: label.Value})
 			}
 			if r := p.Recovery; r != nil {
-				detail.Recovery = &postgresRecovery{Source: r.SourcePostgres, TargetTime: r.TargetTime.UTC().Format(time.RFC3339), Completed: r.Completed, FailureMessage: r.FailureMessage}
+				detail.Recovery = &postgresRecovery{Source: r.SourcePostgres, BackupName: deref(r.BackupName), Completed: r.Completed, FailureMessage: r.FailureMessage}
+				if r.TargetTime != nil {
+					detail.Recovery.TargetTime = r.TargetTime.UTC().Format(time.RFC3339)
+				}
 			}
 			if f.Output == "json" {
 				return out.JSON(output.JSONWithPrettyOutput()).Render(detail)
@@ -144,9 +148,14 @@ func instanceGetCommand(parent *flag.Postgres) *naistrix.Command {
 				} else if r.Completed {
 					status = "Completed"
 				}
-				out.Printf("\n  %-18s %s\n", "Cloned from:", r.Source)
-				out.Printf("  %-18s %s\n", "Clone point:", r.targetTimeLocal())
-				out.Printf("  %-18s %s\n", "Clone status:", status)
+				if r.BackupName != "" {
+					out.Printf("\n  %-18s %s (backup of %s)\n", "Restored from:", r.BackupName, r.Source)
+					out.Printf("  %-18s %s\n", "Restore status:", status)
+				} else {
+					out.Printf("\n  %-18s %s\n", "Cloned from:", r.Source)
+					out.Printf("  %-18s %s\n", "Clone point:", r.targetTimeLocal())
+					out.Printf("  %-18s %s\n", "Clone status:", status)
+				}
 			}
 			if len(detail.Labels) > 0 {
 				labels := make([]string, 0, len(detail.Labels))
