@@ -98,7 +98,6 @@ type Team {
   issues(first: Int, filter: IssueFilter): IssueConnection!
   secrets(first: Int, filter: SecretFilter): SecretConnection!
   repositories(first: Int): RepositoryConnection!
-  vulnerabilitySummary(filter: TeamVulnerabilitySummaryFilter): TeamVulnerabilitySummary!
   cost: TeamCost!
   environments: [TeamEnvironment!]!
   inventoryCounts: TeamInventoryCounts!
@@ -161,17 +160,6 @@ type Deployment {
   triggerUrl: String
   resources: DeploymentResourceConnection!
   statuses: DeploymentStatusConnection!
-}
-
-type TeamVulnerabilitySummary {
-  critical: Int!
-  high: Int!
-  medium: Int!
-  low: Int!
-  unassigned: Int!
-  riskScore: Int!
-  sbomCount: Int!
-  coverage: Float!
 }
 
 type TeamCost {
@@ -300,10 +288,6 @@ input TeamJobsFilter {
 
 type TeamMemberConnection {
   id: ID
-}
-
-input TeamVulnerabilitySummaryFilter {
-  name: String
 }
 
 input TeamWorkloadsFilter {
