@@ -1703,6 +1703,50 @@ func (v *DeleteOpenSearchResponse) GetDeleteOpenSearch() DeleteOpenSearchDeleteO
 	return v.DeleteOpenSearch
 }
 
+// DeletePostgresBackupDeletePostgresBackupDeletePostgresBackupPayload includes the requested fields of the GraphQL type DeletePostgresBackupPayload.
+// The GraphQL type's documentation follows.
+//
+// Result of requesting deletion of a standalone Postgres backup.
+type DeletePostgresBackupDeletePostgresBackupDeletePostgresBackupPayload struct {
+	// Whether deletion has been requested. This does not imply cleanup has completed.
+	DeletionRequested bool `json:"deletionRequested"`
+}
+
+// GetDeletionRequested returns DeletePostgresBackupDeletePostgresBackupDeletePostgresBackupPayload.DeletionRequested, and is useful for accessing the field via an interface.
+func (v *DeletePostgresBackupDeletePostgresBackupDeletePostgresBackupPayload) GetDeletionRequested() bool {
+	return v.DeletionRequested
+}
+
+// Identifies the standalone Postgres backup to delete.
+type DeletePostgresBackupInput struct {
+	// Identifies the standalone Postgres backup to delete.
+	Name string `json:"name"`
+	// Identifies the standalone Postgres backup to delete.
+	TeamSlug string `json:"teamSlug"`
+	// Identifies the standalone Postgres backup to delete.
+	EnvironmentName string `json:"environmentName"`
+}
+
+// GetName returns DeletePostgresBackupInput.Name, and is useful for accessing the field via an interface.
+func (v *DeletePostgresBackupInput) GetName() string { return v.Name }
+
+// GetTeamSlug returns DeletePostgresBackupInput.TeamSlug, and is useful for accessing the field via an interface.
+func (v *DeletePostgresBackupInput) GetTeamSlug() string { return v.TeamSlug }
+
+// GetEnvironmentName returns DeletePostgresBackupInput.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *DeletePostgresBackupInput) GetEnvironmentName() string { return v.EnvironmentName }
+
+// DeletePostgresBackupResponse is returned by DeletePostgresBackup on success.
+type DeletePostgresBackupResponse struct {
+	// Request deletion of a standalone backup. Cleanup is asynchronous.
+	DeletePostgresBackup DeletePostgresBackupDeletePostgresBackupDeletePostgresBackupPayload `json:"deletePostgresBackup"`
+}
+
+// GetDeletePostgresBackup returns DeletePostgresBackupResponse.DeletePostgresBackup, and is useful for accessing the field via an interface.
+func (v *DeletePostgresBackupResponse) GetDeletePostgresBackup() DeletePostgresBackupDeletePostgresBackupDeletePostgresBackupPayload {
+	return v.DeletePostgresBackup
+}
+
 // DeletePostgresDeletePostgresDeletePostgresPayload includes the requested fields of the GraphQL type DeletePostgresPayload.
 // The GraphQL type's documentation follows.
 //
@@ -44557,6 +44601,14 @@ func (v *__DeleteOpenSearchInput) GetEnvironmentName() string { return v.Environ
 // GetTeamSlug returns __DeleteOpenSearchInput.TeamSlug, and is useful for accessing the field via an interface.
 func (v *__DeleteOpenSearchInput) GetTeamSlug() string { return v.TeamSlug }
 
+// __DeletePostgresBackupInput is used internally by genqlient
+type __DeletePostgresBackupInput struct {
+	Input DeletePostgresBackupInput `json:"input"`
+}
+
+// GetInput returns __DeletePostgresBackupInput.Input, and is useful for accessing the field via an interface.
+func (v *__DeletePostgresBackupInput) GetInput() DeletePostgresBackupInput { return v.Input }
+
 // __DeletePostgresInput is used internally by genqlient
 type __DeletePostgresInput struct {
 	Input DeletePostgresInput `json:"input"`
@@ -46642,6 +46694,40 @@ func DeletePostgres(
 	}
 
 	data_ = &DeletePostgresResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by DeletePostgresBackup.
+const DeletePostgresBackup_Operation = `
+mutation DeletePostgresBackup ($input: DeletePostgresBackupInput!) {
+	deletePostgresBackup(input: $input) {
+		deletionRequested
+	}
+}
+`
+
+func DeletePostgresBackup(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input DeletePostgresBackupInput,
+) (data_ *DeletePostgresBackupResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "DeletePostgresBackup",
+		Query:  DeletePostgresBackup_Operation,
+		Variables: &__DeletePostgresBackupInput{
+			Input: input,
+		},
+	}
+
+	data_ = &DeletePostgresBackupResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

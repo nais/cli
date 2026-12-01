@@ -27,6 +27,7 @@ func backupCommand(parent *flag.Postgres) *naistrix.Command {
 			backupListCommand(parent),
 			backupCreateCommand(parent),
 			backupRestoreCommand(parent),
+			backupDeleteCommand(parent),
 		},
 	}
 }
@@ -196,6 +197,47 @@ func backupRestoreCommand(parent *flag.Postgres) *naistrix.Command {
 			printPostgresHeading(out, created, env)
 			out.Println("Started restoring postgres. Run this command to check status:")
 			out.Println(postgresGetCommandLine(created, f.Team, env, f.Config))
+			return nil
+		},
+	}
+}
+
+func backupDeleteCommand(parent *flag.Postgres) *naistrix.Command {
+	f := &flag.BackupDelete{Postgres: parent}
+	return &naistrix.Command{
+		Name: "delete", Title: "Delete a standalone Postgres backup.", Flags: f,
+		Description: "Irreversibly delete a standalone backup. Databases already restored from it are not affected. Cleanup continues asynchronously.",
+		Args:        []naistrix.Argument{{Name: "backup", Prompt: "Name of the backup to delete"}},
+		Examples: []naistrix.CommandExample{
+			{Description: "Delete a backup.", Command: "my-backup -t my-team -e dev-gcp"},
+		},
+		ValidateFlagsFunc: validation.RequireTeamFlag(f),
+		RunFunc: func(ctx context.Context, args *naistrix.Arguments, out *naistrix.OutputWriter) error {
+			name := args.Get("backup")
+			env, err := resolveBackupEnvironment(ctx, f.Team, name, string(f.Environment))
+			if err != nil {
+				return err
+			}
+			if err := out.Table(output.TableWithMargins()).Render(instanceTarget(name, f.Team, env)); err != nil {
+				return err
+			}
+			if !f.Yes {
+				ok, err := input.Confirm(ctx, fmt.Sprintf("Irreversibly delete backup %q for %q in %q?", name, f.Team, env))
+				if err != nil {
+					return err
+				}
+				if !ok {
+					return fmt.Errorf("cancelled by user")
+				}
+			}
+			requested, err := postgres.DeleteBackup(ctx, gql.DeletePostgresBackupInput{Name: name, TeamSlug: f.Team, EnvironmentName: env})
+			if err != nil {
+				return err
+			}
+			if !requested {
+				return fmt.Errorf("backup %q deletion was not requested", name)
+			}
+			out.Printf("Started deleting backup %q in %q.\n", name, env)
 			return nil
 		},
 	}

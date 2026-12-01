@@ -52,6 +52,8 @@ func runBackupCommand(t *testing.T, backup string, args ...string) (*backupAPI, 
 			_, _ = w.Write([]byte(`{"data":{"team":{"environment":{"postgresBackup":` + backup + `}}}}`))
 		case "CreatePostgresBackup":
 			_, _ = w.Write([]byte(`{"data":{"createPostgresBackup":{"backup":` + backup + `}}}`))
+		case "DeletePostgresBackup":
+			_, _ = w.Write([]byte(`{"data":{"deletePostgresBackup":{"deletionRequested":true}}}`))
 		case "CreatePostgres":
 			_, _ = w.Write([]byte(`{"data":{"createPostgres":{"postgres":{"name":"orders-restored"}}}}`))
 		default:
@@ -220,5 +222,29 @@ func TestDefaultBackupName(t *testing.T) {
 		if got := defaultBackupName(tt.source, now); got != tt.want {
 			t.Errorf("defaultBackupName(%q) = %q, want %q", tt.source, got, tt.want)
 		}
+	}
+}
+
+func TestBackupDelete(t *testing.T) {
+	api, out, err := runBackupCommand(t, completedBackup, "delete", "orders-backup", "-t", "my-team", "--yes")
+	if err != nil {
+		t.Fatal(err)
+	}
+	input, _ := api.variables["DeletePostgresBackup"]["input"].(map[string]any)
+	if input["name"] != "orders-backup" || input["teamSlug"] != "my-team" || input["environmentName"] != "dev-gcp" {
+		t.Errorf("input = %v", input)
+	}
+	if !strings.Contains(out, `Started deleting backup "orders-backup" in "dev-gcp"`) {
+		t.Errorf("output = %q", out)
+	}
+}
+
+func TestBackupDeleteWithoutConfirmationNeverDeletes(t *testing.T) {
+	api, _, err := runBackupCommand(t, completedBackup, "delete", "orders-backup", "-t", "my-team", "-e", "dev-gcp")
+	if err == nil {
+		t.Fatal("expected deletion without --yes in a non-interactive run to fail")
+	}
+	if api.called("DeletePostgresBackup") {
+		t.Error("unconfirmed deletion must not reach the API")
 	}
 }

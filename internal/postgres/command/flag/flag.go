@@ -81,6 +81,10 @@ type (
 		Name          string `name:"name" usage:"Name of the backup. Defaults to <postgres>-<UTC timestamp>."`
 		RetentionDays int    `name:"retention-days" usage:"Days to keep the backup after it completes (1-730). Defaults to 30."`
 	}
+	BackupDelete struct {
+		*Postgres
+		Yes bool `name:"yes" short:"y" usage:"Confirm irreversible deletion without a prompt."`
+	}
 	BackupRestore struct {
 		*Postgres
 		Yes              bool             `name:"yes" short:"y" usage:"Confirm without a prompt."`

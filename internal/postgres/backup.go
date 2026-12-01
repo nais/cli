@@ -141,6 +141,24 @@ func CreateBackup(ctx context.Context, input gql.CreatePostgresBackupInput) (Bac
 	return backupFromFields(resp.CreatePostgresBackup.Backup.PostgresBackupFields), nil
 }
 
+// DeleteBackup requests deletion of a standalone backup; cleanup is asynchronous.
+func DeleteBackup(ctx context.Context, input gql.DeletePostgresBackupInput) (bool, error) {
+	_ = `# @genqlient
+		mutation DeletePostgresBackup($input: DeletePostgresBackupInput!) {
+			deletePostgresBackup(input: $input) { deletionRequested }
+		}
+	`
+	client, err := naisapi.GraphqlClient(ctx)
+	if err != nil {
+		return false, err
+	}
+	resp, err := gql.DeletePostgresBackup(ctx, client, input)
+	if err != nil {
+		return false, err
+	}
+	return resp.DeletePostgresBackup.DeletionRequested, nil
+}
+
 func backupFromFields(b gql.PostgresBackupFields) Backup {
 	return Backup{
 		Name: b.Name, Environment: b.TeamEnvironment.Environment.Name, SourcePostgres: b.SourcePostgres,
