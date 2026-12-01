@@ -7,11 +7,14 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/nais/cli/internal/flags"
+	"github.com/nais/cli/internal/naisapi/gql"
+	"github.com/nais/cli/internal/postgres"
 	"github.com/nais/naistrix"
 )
 
@@ -185,8 +188,8 @@ func TestBackupRestore(t *testing.T) {
 				}
 			},
 		},
-		{name: "backup in progress cannot be restored", backup: strings.Replace(completedBackup, `"COMPLETED"`, `"CREATING"`, 1), wantError: "is creating"},
-		{name: "expired backup cannot be restored", backup: strings.Replace(completedBackup, `"2099-01-01T00:00:00Z"`, `"2020-01-01T00:00:00Z"`, 1), wantError: "expired"},
+		{name: "backup in progress cannot be restored", backup: strings.Replace(completedBackup, `"COMPLETED"`, `"CREATING"`, 1), wantError: `argument "backup"`},
+		{name: "expired backup cannot be restored", backup: strings.Replace(completedBackup, `"2099-01-01T00:00:00Z"`, `"2020-01-01T00:00:00Z"`, 1), wantError: `argument "backup"`},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			api, out, err := runBackupCommand(t, tt.backup, append([]string{"restore", "orders-backup", "orders-restored", "-t", "my-team", "--yes"}, tt.args...)...)
@@ -246,5 +249,22 @@ func TestBackupDeleteWithoutConfirmationNeverDeletes(t *testing.T) {
 	}
 	if api.called("DeletePostgresBackup") {
 		t.Error("unconfirmed deletion must not reach the API")
+	}
+}
+
+func TestBackupNamesOffersOnlyRestorableBackupsForRestore(t *testing.T) {
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	version, future, past := "18", now.Add(time.Hour), now.Add(-time.Hour)
+	backups := []postgres.Backup{
+		{Name: "ready", Phase: gql.PostgresBackupPhaseCompleted, MajorVersion: &version, ExpiresAt: &future},
+		{Name: "creating", Phase: gql.PostgresBackupPhaseCreating},
+		{Name: "expired", Phase: gql.PostgresBackupPhaseCompleted, MajorVersion: &version, ExpiresAt: &past},
+		{Name: "ready", Phase: gql.PostgresBackupPhaseCompleted, MajorVersion: &version},
+	}
+	if got := backupNames(backups, true, now); !slices.Equal(got, []string{"ready"}) {
+		t.Errorf("restore choices = %v", got)
+	}
+	if got := backupNames(backups, false, now); !slices.Equal(got, []string{"ready", "creating", "expired"}) {
+		t.Errorf("delete choices = %v", got)
 	}
 }

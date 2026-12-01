@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -144,7 +145,7 @@ func backupRestoreCommand(parent *flag.Postgres) *naistrix.Command {
 			"High availability is off and CPU and memory use platform defaults unless set; the disk defaults to the backup's size and cannot be smaller. " +
 			"Restoring continues asynchronously.",
 		Args: []naistrix.Argument{
-			{Name: "backup", Prompt: "Name of the backup to restore"},
+			{Name: "backup", Prompt: "Select a completed backup to restore", ChoicesFunc: backupNameChoices(parent, true)},
 			{Name: "postgres", Prompt: "Name of the new Postgres instance"},
 		},
 		Examples: []naistrix.CommandExample{
@@ -207,7 +208,7 @@ func backupDeleteCommand(parent *flag.Postgres) *naistrix.Command {
 	return &naistrix.Command{
 		Name: "delete", Title: "Delete a standalone Postgres backup.", Flags: f,
 		Description: "Irreversibly delete a standalone backup. Databases already restored from it are not affected. Cleanup continues asynchronously.",
-		Args:        []naistrix.Argument{{Name: "backup", Prompt: "Name of the backup to delete"}},
+		Args:        []naistrix.Argument{{Name: "backup", Prompt: "Name of the backup to delete", ChoicesFunc: backupNameChoices(parent, false)}},
 		Examples: []naistrix.CommandExample{
 			{Description: "Delete a backup.", Command: "my-backup -t my-team -e dev-gcp"},
 		},
@@ -241,6 +242,32 @@ func backupDeleteCommand(parent *flag.Postgres) *naistrix.Command {
 			return nil
 		},
 	}
+}
+
+// backupNameChoices lists backup names for prompting and completion, newest first, optionally only restorable ones.
+func backupNameChoices(f *flag.Postgres, restorableOnly bool) naistrix.ArgumentChoicesFunc {
+	return func(ctx context.Context, _ *naistrix.Arguments) ([]string, error) {
+		var environments []string
+		if f.Environment != "" {
+			environments = []string{string(f.Environment)}
+		}
+		backups, err := postgres.GetTeamBackups(ctx, f.Team, environments, "")
+		if err != nil {
+			return nil, fmt.Errorf("unable to fetch backup names: %w", err)
+		}
+		return backupNames(backups, restorableOnly, time.Now()), nil
+	}
+}
+
+func backupNames(backups []postgres.Backup, restorableOnly bool, now time.Time) []string {
+	var names []string
+	for _, b := range backups {
+		if restorableOnly && b.Restorable(now) != nil || slices.Contains(names, b.Name) {
+			continue
+		}
+		names = append(names, b.Name)
+	}
+	return names
 }
 
 func confirm(ctx context.Context, yes bool, question string) error {
