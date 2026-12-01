@@ -70,6 +70,25 @@ type (
 		Output Output              `name:"output" short:"o" usage:"Format output (table or json)."`
 		Labels labels.LabelFilters `name:"label" short:"l" usage:"Filter by label in |KEY=VALUE| form. Can be repeated."`
 	}
+	BackupList struct {
+		*Postgres
+		Source string `name:"postgres" usage:"Only list backups of this source database."`
+		Output Output `name:"output" short:"o" usage:"Format output (table or json)."`
+	}
+	BackupCreate struct {
+		*Postgres
+		Yes           bool   `name:"yes" short:"y" usage:"Confirm without a prompt."`
+		Name          string `name:"name" usage:"Name of the backup. Defaults to <postgres>-<UTC timestamp>."`
+		RetentionDays int    `name:"retention-days" usage:"Days to keep the backup after it completes (1-730). Defaults to 30."`
+	}
+	BackupRestore struct {
+		*Postgres
+		Yes              bool             `name:"yes" short:"y" usage:"Confirm without a prompt."`
+		HighAvailability HighAvailability `name:"high-availability" usage:"Enable or disable high availability (true or false). Defaults to false."`
+		CPU              string           `name:"cpu" usage:"Requested CPU, e.g. 100m. Defaults to the platform default."`
+		Memory           string           `name:"memory" usage:"Requested memory, e.g. 512Mi. Defaults to the platform default."`
+		DiskSize         string           `name:"disk-size" usage:"Requested disk size, e.g. 10Gi. Defaults to the backup's disk size and must not be smaller."`
+	}
 )
 
 func (*List) LabelFacetResource() string { return "postgreses" }

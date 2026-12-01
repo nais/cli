@@ -175,6 +175,14 @@ A request to delete a whole Postgres was accepted; cleanup continues asynchronou
 """
 	POSTGRES_DELETION_REQUESTED
 """
+A standalone Postgres backup was requested.
+"""
+	POSTGRES_BACKUP_CREATED
+"""
+Deletion of a standalone Postgres backup was requested.
+"""
+	POSTGRES_BACKUP_DELETION_REQUESTED
+"""
 Reconciler enabled activity log entry.
 """
 	RECONCILER_ENABLED
@@ -358,6 +366,10 @@ A webhook subscription was updated.
 A webhook subscription was deleted.
 """
 	WEBHOOK_DELETED
+"""
+A webhook subscription was automatically disabled after repeated delivery failures.
+"""
+	WEBHOOK_AUTO_DISABLED
 }
 
 """
@@ -493,6 +505,10 @@ All activity log entries related to OpenSearches will use this resource type.
 All activity log entries related to Postgres clusters will use this resource type.
 """
 	POSTGRES
+"""
+A standalone Postgres backup.
+"""
+	POSTGRES_BACKUP
 """
 All activity log entries related to reconcilers will use this resource type.
 """
@@ -3145,6 +3161,42 @@ Server-controlled expiry for this personal access.
 }
 
 """
+Input for requesting a standalone Postgres backup.
+"""
+input CreatePostgresBackupInput {
+"""
+Input for requesting a standalone Postgres backup.
+"""
+	name: String!
+"""
+Input for requesting a standalone Postgres backup.
+"""
+	sourcePostgres: String!
+"""
+Input for requesting a standalone Postgres backup.
+"""
+	teamSlug: Slug!
+"""
+Input for requesting a standalone Postgres backup.
+"""
+	environmentName: String!
+"""
+Input for requesting a standalone Postgres backup.
+"""
+	retentionDays: Int
+}
+
+"""
+Result of requesting a standalone Postgres backup.
+"""
+type CreatePostgresBackupPayload {
+"""
+The requested backup. Its phase indicates whether it is ready.
+"""
+	backup: PostgresBackup!
+}
+
+"""
 Input for creating a Postgres.
 """
 input CreatePostgresInput {
@@ -3196,6 +3248,10 @@ Input for creating a Postgres.
 Input for creating a Postgres.
 """
 	recovery: PostgresRecoveryInput
+"""
+Input for creating a Postgres.
+"""
+	backupName: String
 }
 
 """
@@ -3477,6 +3533,34 @@ type DeleteOpenSearchPayload {
 Whether or not the OpenSearch instance was deleted.
 """
 	openSearchDeleted: Boolean
+}
+
+"""
+Identifies the standalone Postgres backup to delete.
+"""
+input DeletePostgresBackupInput {
+"""
+Identifies the standalone Postgres backup to delete.
+"""
+	name: String!
+"""
+Identifies the standalone Postgres backup to delete.
+"""
+	teamSlug: Slug!
+"""
+Identifies the standalone Postgres backup to delete.
+"""
+	environmentName: String!
+}
+
+"""
+Result of requesting deletion of a standalone Postgres backup.
+"""
+type DeletePostgresBackupPayload {
+"""
+Whether deletion has been requested. This does not imply cleanup has completed.
+"""
+	deletionRequested: Boolean!
 }
 
 """
@@ -6861,6 +6945,18 @@ Request deletion of a Postgres database and its data. Fails while workloads or b
 		input: DeletePostgresInput!
 	): DeletePostgresPayload!
 """
+Request a standalone backup of a Postgres database in a team environment.
+"""
+	createPostgresBackup(
+		input: CreatePostgresBackupInput!
+	): CreatePostgresBackupPayload!
+"""
+Request deletion of a standalone backup. Cleanup is asynchronous.
+"""
+	deletePostgresBackup(
+		input: DeletePostgresBackupInput!
+	): DeletePostgresBackupPayload!
+"""
 Enable a reconciler
 
 A reconciler must be fully configured before it can be enabled.
@@ -8229,6 +8325,186 @@ The server-controlled expiry time has passed.
 }
 
 """
+A standalone backup, independent of the source database's point-in-time recovery window.
+"""
+type PostgresBackup implements Node{
+"""
+Opaque identifier for this backup.
+"""
+	id: ID!
+"""
+Team owning this backup.
+"""
+	team: Team!
+"""
+Team environment containing this backup.
+"""
+	teamEnvironment: TeamEnvironment!
+"""
+Name of the backup in its team environment.
+"""
+	name: String!
+"""
+Name of the source database. The database may no longer exist.
+"""
+	sourcePostgres: String!
+"""
+Requested retention in days, measured from completion.
+"""
+	retentionDays: Int!
+"""
+Current phase of the backup.
+"""
+	phase: PostgresBackupPhase!
+"""
+When the backup was requested.
+"""
+	createdAt: Time!
+"""
+When the backup started, if known.
+"""
+	startedAt: Time
+"""
+When the standalone copy was completed, if successful.
+"""
+	completedAt: Time
+"""
+When the backup expires, if known.
+"""
+	expiresAt: Time
+"""
+Verified backup size in bytes, if known.
+"""
+	sizeBytes: Int
+"""
+PostgreSQL major version recorded from the source database, if known.
+"""
+	majorVersion: String
+"""
+Disk size recorded from the source database, if known.
+"""
+	diskSize: String
+"""
+PostgreSQL extensions recorded from the source database.
+"""
+	extensions: [String!]!
+"""
+User-facing message when the backup fails.
+"""
+	errorMessage: String
+}
+
+"""
+Activity log entry for a standalone Postgres backup request or deletion request.
+"""
+type PostgresBackupActivityLogEntry implements ActivityLogEntry & Node{
+"""
+ID of the entry.
+"""
+	id: ID!
+"""
+Identity of the actor who performed the action.
+"""
+	actor: String!
+"""
+GitHub Actions OIDC claims when authenticated by a GitHub repository.
+"""
+	gitHubActorClaims: GitHubActorClaims
+"""
+Creation time of the entry.
+"""
+	createdAt: Time!
+"""
+Summary of the action.
+"""
+	message: String!
+"""
+Type of resource affected.
+"""
+	resourceType: ActivityLogEntryResourceType!
+"""
+Name of the affected backup.
+"""
+	resourceName: String!
+"""
+Team slug that the entry belongs to.
+"""
+	teamSlug: Slug!
+"""
+Environment that the entry belongs to.
+"""
+	environmentName: String
+}
+
+"""
+A page of standalone Postgres backups.
+"""
+type PostgresBackupConnection {
+"""
+Pagination information.
+"""
+	pageInfo: PageInfo!
+"""
+Backups in this page.
+"""
+	nodes: [PostgresBackup!]!
+"""
+Backups alongside their pagination cursors.
+"""
+	edges: [PostgresBackupEdge!]!
+}
+
+"""
+A standalone Postgres backup and its pagination cursor.
+"""
+type PostgresBackupEdge {
+"""
+Pagination cursor for this backup.
+"""
+	cursor: Cursor!
+"""
+The backup.
+"""
+	node: PostgresBackup!
+}
+
+"""
+Filters for standalone Postgres backups.
+"""
+input PostgresBackupFilter {
+"""
+Filters for standalone Postgres backups.
+"""
+	environments: [String!]
+"""
+Filters for standalone Postgres backups.
+"""
+	sourcePostgres: String
+}
+
+"""
+Lifecycle phase of a standalone Postgres backup.
+"""
+enum PostgresBackupPhase {
+"""
+The backup request is waiting for execution.
+"""
+	PREPARING
+"""
+The backup or its standalone copy is in progress.
+"""
+	CREATING
+"""
+The standalone backup was copied and verified.
+"""
+	COMPLETED
+"""
+The backup did not complete successfully.
+"""
+	FAILED
+}
+
+"""
 Configured PostgreSQL settings for a database.
 """
 type PostgresConfiguration {
@@ -8588,9 +8864,13 @@ Name of the source database. It may have been deleted since.
 """
 	sourcePostgres: String!
 """
-The point in time restored to.
+The point in time restored to, when restored using point-in-time recovery.
 """
-	targetTime: Time!
+	targetTime: Time
+"""
+Name of the standalone backup restored from, when restored from a standalone backup.
+"""
+	backupName: String
 """
 True once the database is independent of the source and has its own backup.
 """
@@ -12535,6 +12815,31 @@ Filter Postgres databases by environment or labels.
 """
 		filter: TeamPostgresFilter
 	): PostgresConnection!
+"""
+Standalone Postgres backups owned by the team, newest first. Available even after their source databases are deleted.
+"""
+	postgresBackups(
+"""
+Get the first n backups.
+"""
+		first: Int
+"""
+Get backups after this cursor.
+"""
+		after: Cursor
+"""
+Get the last n backups.
+"""
+		last: Int
+"""
+Get backups before this cursor.
+"""
+		before: Cursor
+"""
+Filter backups by environment or source database name.
+"""
+		filter: PostgresBackupFilter
+	): PostgresBackupConnection!
 	repositories(
 """
 Get the first n items in the connection. This can be used in combination with the after parameter.
@@ -13263,6 +13568,15 @@ Name of the PostgresAccess in this team environment.
 """
 		name: String!
 	): PostgresAccess!
+"""
+Look up a standalone Postgres backup by name.
+"""
+	postgresBackup(
+"""
+Name of the backup.
+"""
+		name: String!
+	): PostgresBackup!
 """
 Get a secret by name.
 """
@@ -15505,11 +15819,11 @@ Filters for the list of users.
 """
 input UserFilter {
 """
-Include users from any of these categories. Omit this field to allow any source, including users without a recorded source. An empty list matches no users.
+Filters for the list of users.
 """
 	sources: [UserSource!]
 """
-True to include only global admins, false to include only non-admins. Omit this field to include both.
+Filters for the list of users.
 """
 	isAdmin: Boolean
 }
@@ -17489,6 +17803,52 @@ The display name of the webhook at the time of the activity.
 }
 
 """
+An activity log entry for automatically disabling a webhook subscription after repeated delivery failures.
+"""
+type WebhookAutoDisabledActivityLogEntry implements ActivityLogEntry & Node{
+"""
+The ID of the entry.
+"""
+	id: ID!
+"""
+The system identity that disabled the webhook.
+"""
+	actor: String!
+"""
+GitHub Actions identity claims captured when the action was authenticated by a repository.
+"""
+	gitHubActorClaims: GitHubActorClaims
+"""
+When the entry was created.
+"""
+	createdAt: Time!
+"""
+A summary of the activity.
+"""
+	message: String!
+"""
+The type of resource affected.
+"""
+	resourceType: ActivityLogEntryResourceType!
+"""
+The unique identifier of the webhook subscription.
+"""
+	resourceName: String!
+"""
+The owning team. Null for a global webhook.
+"""
+	teamSlug: Slug
+"""
+The environment associated with the activity, if any.
+"""
+	environmentName: String
+"""
+The webhook name captured when it was automatically disabled.
+"""
+	data: WebhookActivityLogEntryData!
+}
+
+"""
 An activity log entry for creating a webhook subscription.
 """
 type WebhookCreatedActivityLogEntry implements ActivityLogEntry & Node{
@@ -17798,11 +18158,11 @@ Whether the webhook is currently enabled.
 """
 	enabled: Boolean!
 """
-Number of consecutive delivery failures. Resets to 0 on a successful delivery.
+Number of consecutive delivery failures. Resets to 0 on a successful delivery or when the webhook is re-enabled.
 """
 	consecutiveFailures: Int!
 """
-When the webhook was automatically disabled due to repeated failures. Null if not auto-disabled.
+When the webhook was automatically disabled due to repeated failures. Null if enabled or manually disabled.
 """
 	disabledAt: Time
 """
@@ -18157,13 +18517,7 @@ Interface for workloads.
 		filter: WorkloadVulnerabilityFindingsFilter
 		first: Int
 		after: Cursor
-"""
-Get the last n findings before the cursor, between 1 and 200. Requires before.
-"""
 		last: Int
-"""
-Continue before this cursor, using the same filter and ordering.
-"""
 		before: Cursor
 		orderBy: VulnerabilityFindingOrder
 	): VulnerabilityFindingConnection!
@@ -19009,3 +19363,5 @@ The vulnerability.
 """
 	node: WorkloadWithVulnerability!
 }
+
+

@@ -25,6 +25,7 @@ func Postgres(parentFlags *flags.GlobalFlags) *naistrix.Command {
 			instanceCloneCommand(flags),
 			instanceUpdateCommand(flags),
 			instanceDeleteCommand(flags),
+			backupCommand(flags),
 			psqlCommand(flags),
 			proxyCommand(flags),
 		},

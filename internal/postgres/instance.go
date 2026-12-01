@@ -34,6 +34,7 @@ func CreateInstance(ctx context.Context, input gql.CreatePostgresInput) (string,
 		# @genqlient(for: "CreatePostgresInput.diskSize", omitempty: true)
 		# @genqlient(for: "CreatePostgresInput.recovery", omitempty: true)
 		# @genqlient(for: "CreatePostgresInput.backupRetentionDays", omitempty: true)
+		# @genqlient(for: "CreatePostgresInput.backupName", omitempty: true)
 		mutation CreatePostgres(
 			$input: CreatePostgresInput!
 		) {

@@ -73,6 +73,10 @@ const (
 	ActivityLogActivityTypePostgresDeleted ActivityLogActivityType = "POSTGRES_DELETED"
 	// A request to delete a whole Postgres was accepted; cleanup continues asynchronously.
 	ActivityLogActivityTypePostgresDeletionRequested ActivityLogActivityType = "POSTGRES_DELETION_REQUESTED"
+	// A standalone Postgres backup was requested.
+	ActivityLogActivityTypePostgresBackupCreated ActivityLogActivityType = "POSTGRES_BACKUP_CREATED"
+	// Deletion of a standalone Postgres backup was requested.
+	ActivityLogActivityTypePostgresBackupDeletionRequested ActivityLogActivityType = "POSTGRES_BACKUP_DELETION_REQUESTED"
 	// Reconciler enabled activity log entry.
 	ActivityLogActivityTypeReconcilerEnabled ActivityLogActivityType = "RECONCILER_ENABLED"
 	// Reconciler disabled activity log entry.
@@ -165,6 +169,8 @@ const (
 	ActivityLogActivityTypeWebhookUpdated ActivityLogActivityType = "WEBHOOK_UPDATED"
 	// A webhook subscription was deleted.
 	ActivityLogActivityTypeWebhookDeleted ActivityLogActivityType = "WEBHOOK_DELETED"
+	// A webhook subscription was automatically disabled after repeated delivery failures.
+	ActivityLogActivityTypeWebhookAutoDisabled ActivityLogActivityType = "WEBHOOK_AUTO_DISABLED"
 )
 
 var AllActivityLogActivityType = []ActivityLogActivityType{
@@ -197,6 +203,8 @@ var AllActivityLogActivityType = []ActivityLogActivityType{
 	ActivityLogActivityTypePostgresPersonalAccessConnection,
 	ActivityLogActivityTypePostgresDeleted,
 	ActivityLogActivityTypePostgresDeletionRequested,
+	ActivityLogActivityTypePostgresBackupCreated,
+	ActivityLogActivityTypePostgresBackupDeletionRequested,
 	ActivityLogActivityTypeReconcilerEnabled,
 	ActivityLogActivityTypeReconcilerDisabled,
 	ActivityLogActivityTypeReconcilerConfigured,
@@ -243,6 +251,7 @@ var AllActivityLogActivityType = []ActivityLogActivityType{
 	ActivityLogActivityTypeWebhookCreated,
 	ActivityLogActivityTypeWebhookUpdated,
 	ActivityLogActivityTypeWebhookDeleted,
+	ActivityLogActivityTypeWebhookAutoDisabled,
 }
 
 // The type of the resource that was affected by the activity.
@@ -267,6 +276,8 @@ const (
 	ActivityLogEntryResourceTypeOpensearch ActivityLogEntryResourceType = "OPENSEARCH"
 	// All activity log entries related to Postgres clusters will use this resource type.
 	ActivityLogEntryResourceTypePostgres ActivityLogEntryResourceType = "POSTGRES"
+	// A standalone Postgres backup.
+	ActivityLogEntryResourceTypePostgresBackup ActivityLogEntryResourceType = "POSTGRES_BACKUP"
 	// All activity log entries related to reconcilers will use this resource type.
 	ActivityLogEntryResourceTypeReconciler ActivityLogEntryResourceType = "RECONCILER"
 	// All activity log entries related to repositories will use this resource type.
@@ -300,6 +311,7 @@ var AllActivityLogEntryResourceType = []ActivityLogEntryResourceType{
 	ActivityLogEntryResourceTypeKafkaTopic,
 	ActivityLogEntryResourceTypeOpensearch,
 	ActivityLogEntryResourceTypePostgres,
+	ActivityLogEntryResourceTypePostgresBackup,
 	ActivityLogEntryResourceTypeReconciler,
 	ActivityLogEntryResourceTypeRepository,
 	ActivityLogEntryResourceTypeSecret,
@@ -1125,6 +1137,205 @@ func (v *CreatePostgresAccessResponse) GetCreatePostgresAccess() CreatePostgresA
 	return v.CreatePostgresAccess
 }
 
+// CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayload includes the requested fields of the GraphQL type CreatePostgresBackupPayload.
+// The GraphQL type's documentation follows.
+//
+// Result of requesting a standalone Postgres backup.
+type CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayload struct {
+	// The requested backup. Its phase indicates whether it is ready.
+	Backup CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup `json:"backup"`
+}
+
+// GetBackup returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayload.Backup, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayload) GetBackup() CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup {
+	return v.Backup
+}
+
+// CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup includes the requested fields of the GraphQL type PostgresBackup.
+// The GraphQL type's documentation follows.
+//
+// A standalone backup, independent of the source database's point-in-time recovery window.
+type CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup struct {
+	PostgresBackupFields `json:"-"`
+}
+
+// GetName returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.Name, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetName() string {
+	return v.PostgresBackupFields.Name
+}
+
+// GetSourcePostgres returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.SourcePostgres, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetSourcePostgres() string {
+	return v.PostgresBackupFields.SourcePostgres
+}
+
+// GetPhase returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.Phase, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetPhase() PostgresBackupPhase {
+	return v.PostgresBackupFields.Phase
+}
+
+// GetRetentionDays returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.RetentionDays, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetRetentionDays() int {
+	return v.PostgresBackupFields.RetentionDays
+}
+
+// GetCreatedAt returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.CreatedAt, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetCreatedAt() time.Time {
+	return v.PostgresBackupFields.CreatedAt
+}
+
+// GetCompletedAt returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.CompletedAt, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetCompletedAt() *time.Time {
+	return v.PostgresBackupFields.CompletedAt
+}
+
+// GetExpiresAt returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.ExpiresAt, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetExpiresAt() *time.Time {
+	return v.PostgresBackupFields.ExpiresAt
+}
+
+// GetSizeBytes returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.SizeBytes, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetSizeBytes() *int {
+	return v.PostgresBackupFields.SizeBytes
+}
+
+// GetMajorVersion returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.MajorVersion, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetMajorVersion() *string {
+	return v.PostgresBackupFields.MajorVersion
+}
+
+// GetDiskSize returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.DiskSize, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetDiskSize() *string {
+	return v.PostgresBackupFields.DiskSize
+}
+
+// GetErrorMessage returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.ErrorMessage, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetErrorMessage() *string {
+	return v.PostgresBackupFields.ErrorMessage
+}
+
+// GetTeamEnvironment returns CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup.TeamEnvironment, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) GetTeamEnvironment() PostgresBackupFieldsTeamEnvironment {
+	return v.PostgresBackupFields.TeamEnvironment
+}
+
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PostgresBackupFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalCreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup struct {
+	Name string `json:"name"`
+
+	SourcePostgres string `json:"sourcePostgres"`
+
+	Phase PostgresBackupPhase `json:"phase"`
+
+	RetentionDays int `json:"retentionDays"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	CompletedAt *time.Time `json:"completedAt"`
+
+	ExpiresAt *time.Time `json:"expiresAt"`
+
+	SizeBytes *int `json:"sizeBytes"`
+
+	MajorVersion *string `json:"majorVersion"`
+
+	DiskSize *string `json:"diskSize"`
+
+	ErrorMessage *string `json:"errorMessage"`
+
+	TeamEnvironment PostgresBackupFieldsTeamEnvironment `json:"teamEnvironment"`
+}
+
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup) __premarshalJSON() (*__premarshalCreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup, error) {
+	var retval __premarshalCreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBackupPostgresBackup
+
+	retval.Name = v.PostgresBackupFields.Name
+	retval.SourcePostgres = v.PostgresBackupFields.SourcePostgres
+	retval.Phase = v.PostgresBackupFields.Phase
+	retval.RetentionDays = v.PostgresBackupFields.RetentionDays
+	retval.CreatedAt = v.PostgresBackupFields.CreatedAt
+	retval.CompletedAt = v.PostgresBackupFields.CompletedAt
+	retval.ExpiresAt = v.PostgresBackupFields.ExpiresAt
+	retval.SizeBytes = v.PostgresBackupFields.SizeBytes
+	retval.MajorVersion = v.PostgresBackupFields.MajorVersion
+	retval.DiskSize = v.PostgresBackupFields.DiskSize
+	retval.ErrorMessage = v.PostgresBackupFields.ErrorMessage
+	retval.TeamEnvironment = v.PostgresBackupFields.TeamEnvironment
+	return &retval, nil
+}
+
+// Input for requesting a standalone Postgres backup.
+type CreatePostgresBackupInput struct {
+	// Input for requesting a standalone Postgres backup.
+	Name string `json:"name"`
+	// Input for requesting a standalone Postgres backup.
+	SourcePostgres string `json:"sourcePostgres"`
+	// Input for requesting a standalone Postgres backup.
+	TeamSlug string `json:"teamSlug"`
+	// Input for requesting a standalone Postgres backup.
+	EnvironmentName string `json:"environmentName"`
+	// Input for requesting a standalone Postgres backup.
+	RetentionDays *int `json:"retentionDays"`
+}
+
+// GetName returns CreatePostgresBackupInput.Name, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupInput) GetName() string { return v.Name }
+
+// GetSourcePostgres returns CreatePostgresBackupInput.SourcePostgres, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupInput) GetSourcePostgres() string { return v.SourcePostgres }
+
+// GetTeamSlug returns CreatePostgresBackupInput.TeamSlug, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupInput) GetTeamSlug() string { return v.TeamSlug }
+
+// GetEnvironmentName returns CreatePostgresBackupInput.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupInput) GetEnvironmentName() string { return v.EnvironmentName }
+
+// GetRetentionDays returns CreatePostgresBackupInput.RetentionDays, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupInput) GetRetentionDays() *int { return v.RetentionDays }
+
+// CreatePostgresBackupResponse is returned by CreatePostgresBackup on success.
+type CreatePostgresBackupResponse struct {
+	// Request a standalone backup of a Postgres database in a team environment.
+	CreatePostgresBackup CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayload `json:"createPostgresBackup"`
+}
+
+// GetCreatePostgresBackup returns CreatePostgresBackupResponse.CreatePostgresBackup, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupResponse) GetCreatePostgresBackup() CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayload {
+	return v.CreatePostgresBackup
+}
+
 // CreatePostgresCreatePostgresCreatePostgresPayload includes the requested fields of the GraphQL type CreatePostgresPayload.
 // The GraphQL type's documentation follows.
 //
@@ -1177,6 +1388,8 @@ type CreatePostgresInput struct {
 	BackupRetentionDays *int `json:"backupRetentionDays,omitempty"`
 	// Input for creating a Postgres.
 	Recovery *PostgresRecoveryInput `json:"recovery,omitempty"`
+	// Input for creating a Postgres.
+	BackupName *string `json:"backupName,omitempty"`
 }
 
 // GetName returns CreatePostgresInput.Name, and is useful for accessing the field via an interface.
@@ -1214,6 +1427,9 @@ func (v *CreatePostgresInput) GetBackupRetentionDays() *int { return v.BackupRet
 
 // GetRecovery returns CreatePostgresInput.Recovery, and is useful for accessing the field via an interface.
 func (v *CreatePostgresInput) GetRecovery() *PostgresRecoveryInput { return v.Recovery }
+
+// GetBackupName returns CreatePostgresInput.BackupName, and is useful for accessing the field via an interface.
+func (v *CreatePostgresInput) GetBackupName() *string { return v.BackupName }
 
 // CreatePostgresResponse is returned by CreatePostgres on success.
 type CreatePostgresResponse struct {
@@ -5309,6 +5525,7 @@ func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplica
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesOpenSearchCredentialsCreatedActivityLogEntry
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesOpenSearchDeletedActivityLogEntry
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry
+// GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresDeletedActivityLogEntry
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresGrantAccessActivityLogEntry
@@ -5358,6 +5575,7 @@ func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplica
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesValkeyUpdatedActivityLogEntry
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesVulnerabilitySuppressionActivityLogEntry
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry
+// GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookDeletedActivityLogEntry
 // GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookUpdatedActivityLogEntry
@@ -5433,6 +5651,8 @@ func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplica
 func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesOpenSearchDeletedActivityLogEntry) implementsGraphQLInterfaceGetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry) implementsGraphQLInterfaceGetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
+}
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) implementsGraphQLInterfaceGetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry) implementsGraphQLInterfaceGetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
@@ -5532,6 +5752,8 @@ func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplica
 }
 func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry) implementsGraphQLInterfaceGetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) implementsGraphQLInterfaceGetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
+}
 func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry) implementsGraphQLInterfaceGetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookDeletedActivityLogEntry) implementsGraphQLInterfaceGetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
@@ -5618,6 +5840,9 @@ func __unmarshalGetApplicationActivityTeamApplicationsApplicationConnectionNodes
 		return json.Unmarshal(b, *v)
 	case "OpenSearchUpdatedActivityLogEntry":
 		*v = new(GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry)
+		return json.Unmarshal(b, *v)
+	case "PostgresBackupActivityLogEntry":
+		*v = new(GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry)
 		return json.Unmarshal(b, *v)
 	case "PostgresCreatedActivityLogEntry":
 		*v = new(GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry)
@@ -5765,6 +5990,9 @@ func __unmarshalGetApplicationActivityTeamApplicationsApplicationConnectionNodes
 		return json.Unmarshal(b, *v)
 	case "VulnerabilityUpdatedActivityLogEntry":
 		*v = new(GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry)
+		return json.Unmarshal(b, *v)
+	case "WebhookAutoDisabledActivityLogEntry":
+		*v = new(GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry)
 		return json.Unmarshal(b, *v)
 	case "WebhookCreatedActivityLogEntry":
 		*v = new(GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry)
@@ -5962,6 +6190,14 @@ func __marshalGetApplicationActivityTeamApplicationsApplicationConnectionNodesAp
 		result := struct {
 			TypeName string `json:"__typename"`
 			*GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry:
+		typename = "PostgresBackupActivityLogEntry"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry
 		}{typename, v}
 		return json.Marshal(result)
 	case *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry:
@@ -6354,6 +6590,14 @@ func __marshalGetApplicationActivityTeamApplicationsApplicationConnectionNodesAp
 		result := struct {
 			TypeName string `json:"__typename"`
 			*GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry:
+		typename = "WebhookAutoDisabledActivityLogEntry"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry
 		}{typename, v}
 		return json.Marshal(result)
 	case *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry:
@@ -7231,6 +7475,47 @@ func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplica
 
 // GetEnvironmentName returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
 func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry) GetEnvironmentName() *string {
+	return v.EnvironmentName
+}
+
+// GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry includes the requested fields of the GraphQL type PostgresBackupActivityLogEntry.
+// The GraphQL type's documentation follows.
+//
+// Activity log entry for a standalone Postgres backup request or deletion request.
+type GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry struct {
+	Typename *string `json:"__typename"`
+	// Interface for activity log entries.
+	Actor string `json:"actor"`
+	// Interface for activity log entries.
+	CreatedAt time.Time `json:"createdAt"`
+	// Interface for activity log entries.
+	Message string `json:"message"`
+	// Interface for activity log entries.
+	EnvironmentName *string `json:"environmentName"`
+}
+
+// GetTypename returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Typename, and is useful for accessing the field via an interface.
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetTypename() *string {
+	return v.Typename
+}
+
+// GetActor returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Actor, and is useful for accessing the field via an interface.
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetActor() string {
+	return v.Actor
+}
+
+// GetCreatedAt returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetCreatedAt() time.Time {
+	return v.CreatedAt
+}
+
+// GetMessage returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Message, and is useful for accessing the field via an interface.
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetMessage() string {
+	return v.Message
+}
+
+// GetEnvironmentName returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetEnvironmentName() *string {
 	return v.EnvironmentName
 }
 
@@ -9111,6 +9396,47 @@ func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplica
 
 // GetEnvironmentName returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
 func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry) GetEnvironmentName() *string {
+	return v.EnvironmentName
+}
+
+// GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry includes the requested fields of the GraphQL type WebhookAutoDisabledActivityLogEntry.
+// The GraphQL type's documentation follows.
+//
+// An activity log entry for automatically disabling a webhook subscription after repeated delivery failures.
+type GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry struct {
+	Typename *string `json:"__typename"`
+	// Interface for activity log entries.
+	Actor string `json:"actor"`
+	// Interface for activity log entries.
+	CreatedAt time.Time `json:"createdAt"`
+	// Interface for activity log entries.
+	Message string `json:"message"`
+	// Interface for activity log entries.
+	EnvironmentName *string `json:"environmentName"`
+}
+
+// GetTypename returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Typename, and is useful for accessing the field via an interface.
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetTypename() *string {
+	return v.Typename
+}
+
+// GetActor returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Actor, and is useful for accessing the field via an interface.
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetActor() string {
+	return v.Actor
+}
+
+// GetCreatedAt returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetCreatedAt() time.Time {
+	return v.CreatedAt
+}
+
+// GetMessage returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Message, and is useful for accessing the field via an interface.
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetMessage() string {
+	return v.Message
+}
+
+// GetEnvironmentName returns GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *GetApplicationActivityTeamApplicationsApplicationConnectionNodesApplicationActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetEnvironmentName() *string {
 	return v.EnvironmentName
 }
 
@@ -11212,6 +11538,7 @@ func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActiv
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesOpenSearchCredentialsCreatedActivityLogEntry
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesOpenSearchDeletedActivityLogEntry
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry
+// GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresDeletedActivityLogEntry
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresGrantAccessActivityLogEntry
@@ -11261,6 +11588,7 @@ func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActiv
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesValkeyUpdatedActivityLogEntry
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesVulnerabilitySuppressionActivityLogEntry
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry
+// GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookDeletedActivityLogEntry
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookUpdatedActivityLogEntry
@@ -11336,6 +11664,8 @@ func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActiv
 func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesOpenSearchDeletedActivityLogEntry) implementsGraphQLInterfaceGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry) implementsGraphQLInterfaceGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
+}
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) implementsGraphQLInterfaceGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry) implementsGraphQLInterfaceGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
@@ -11435,6 +11765,8 @@ func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActiv
 }
 func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry) implementsGraphQLInterfaceGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) implementsGraphQLInterfaceGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
+}
 func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry) implementsGraphQLInterfaceGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookDeletedActivityLogEntry) implementsGraphQLInterfaceGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
@@ -11521,6 +11853,9 @@ func __unmarshalGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityL
 		return json.Unmarshal(b, *v)
 	case "OpenSearchUpdatedActivityLogEntry":
 		*v = new(GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry)
+		return json.Unmarshal(b, *v)
+	case "PostgresBackupActivityLogEntry":
+		*v = new(GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry)
 		return json.Unmarshal(b, *v)
 	case "PostgresCreatedActivityLogEntry":
 		*v = new(GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry)
@@ -11668,6 +12003,9 @@ func __unmarshalGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityL
 		return json.Unmarshal(b, *v)
 	case "VulnerabilityUpdatedActivityLogEntry":
 		*v = new(GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry)
+		return json.Unmarshal(b, *v)
+	case "WebhookAutoDisabledActivityLogEntry":
+		*v = new(GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry)
 		return json.Unmarshal(b, *v)
 	case "WebhookCreatedActivityLogEntry":
 		*v = new(GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry)
@@ -11865,6 +12203,14 @@ func __marshalGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLog
 		result := struct {
 			TypeName string `json:"__typename"`
 			*GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry:
+		typename = "PostgresBackupActivityLogEntry"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry
 		}{typename, v}
 		return json.Marshal(result)
 	case *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry:
@@ -12257,6 +12603,14 @@ func __marshalGetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLog
 		result := struct {
 			TypeName string `json:"__typename"`
 			*GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry:
+		typename = "WebhookAutoDisabledActivityLogEntry"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry
 		}{typename, v}
 		return json.Marshal(result)
 	case *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry:
@@ -13134,6 +13488,47 @@ func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActiv
 
 // GetEnvironmentName returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
 func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry) GetEnvironmentName() *string {
+	return v.EnvironmentName
+}
+
+// GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry includes the requested fields of the GraphQL type PostgresBackupActivityLogEntry.
+// The GraphQL type's documentation follows.
+//
+// Activity log entry for a standalone Postgres backup request or deletion request.
+type GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry struct {
+	Typename *string `json:"__typename"`
+	// Interface for activity log entries.
+	Actor string `json:"actor"`
+	// Interface for activity log entries.
+	CreatedAt time.Time `json:"createdAt"`
+	// Interface for activity log entries.
+	Message string `json:"message"`
+	// Interface for activity log entries.
+	EnvironmentName *string `json:"environmentName"`
+}
+
+// GetTypename returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Typename, and is useful for accessing the field via an interface.
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetTypename() *string {
+	return v.Typename
+}
+
+// GetActor returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Actor, and is useful for accessing the field via an interface.
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetActor() string {
+	return v.Actor
+}
+
+// GetCreatedAt returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetCreatedAt() time.Time {
+	return v.CreatedAt
+}
+
+// GetMessage returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Message, and is useful for accessing the field via an interface.
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetMessage() string {
+	return v.Message
+}
+
+// GetEnvironmentName returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetEnvironmentName() *string {
 	return v.EnvironmentName
 }
 
@@ -15017,6 +15412,47 @@ func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActiv
 	return v.EnvironmentName
 }
 
+// GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry includes the requested fields of the GraphQL type WebhookAutoDisabledActivityLogEntry.
+// The GraphQL type's documentation follows.
+//
+// An activity log entry for automatically disabling a webhook subscription after repeated delivery failures.
+type GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry struct {
+	Typename *string `json:"__typename"`
+	// Interface for activity log entries.
+	Actor string `json:"actor"`
+	// Interface for activity log entries.
+	CreatedAt time.Time `json:"createdAt"`
+	// Interface for activity log entries.
+	Message string `json:"message"`
+	// Interface for activity log entries.
+	EnvironmentName *string `json:"environmentName"`
+}
+
+// GetTypename returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Typename, and is useful for accessing the field via an interface.
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetTypename() *string {
+	return v.Typename
+}
+
+// GetActor returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Actor, and is useful for accessing the field via an interface.
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetActor() string {
+	return v.Actor
+}
+
+// GetCreatedAt returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetCreatedAt() time.Time {
+	return v.CreatedAt
+}
+
+// GetMessage returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Message, and is useful for accessing the field via an interface.
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetMessage() string {
+	return v.Message
+}
+
+// GetEnvironmentName returns GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetEnvironmentName() *string {
+	return v.EnvironmentName
+}
+
 // GetConfigActivityTeamConfigsConfigConnectionNodesConfigActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry includes the requested fields of the GraphQL type WebhookCreatedActivityLogEntry.
 // The GraphQL type's documentation follows.
 //
@@ -15824,6 +16260,7 @@ func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryC
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesOpenSearchCredentialsCreatedActivityLogEntry
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesOpenSearchDeletedActivityLogEntry
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry
+// GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresDeletedActivityLogEntry
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresGrantAccessActivityLogEntry
@@ -15873,6 +16310,7 @@ func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryC
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesValkeyUpdatedActivityLogEntry
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesVulnerabilitySuppressionActivityLogEntry
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry
+// GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookDeletedActivityLogEntry
 // GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookUpdatedActivityLogEntry
@@ -15948,6 +16386,8 @@ func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryC
 func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesOpenSearchDeletedActivityLogEntry) implementsGraphQLInterfaceGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry) implementsGraphQLInterfaceGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
+}
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) implementsGraphQLInterfaceGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry) implementsGraphQLInterfaceGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
@@ -16047,6 +16487,8 @@ func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryC
 }
 func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry) implementsGraphQLInterfaceGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) implementsGraphQLInterfaceGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
+}
 func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry) implementsGraphQLInterfaceGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookDeletedActivityLogEntry) implementsGraphQLInterfaceGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
@@ -16133,6 +16575,9 @@ func __unmarshalGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLo
 		return json.Unmarshal(b, *v)
 	case "OpenSearchUpdatedActivityLogEntry":
 		*v = new(GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry)
+		return json.Unmarshal(b, *v)
+	case "PostgresBackupActivityLogEntry":
+		*v = new(GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry)
 		return json.Unmarshal(b, *v)
 	case "PostgresCreatedActivityLogEntry":
 		*v = new(GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry)
@@ -16280,6 +16725,9 @@ func __unmarshalGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLo
 		return json.Unmarshal(b, *v)
 	case "VulnerabilityUpdatedActivityLogEntry":
 		*v = new(GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry)
+		return json.Unmarshal(b, *v)
+	case "WebhookAutoDisabledActivityLogEntry":
+		*v = new(GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry)
 		return json.Unmarshal(b, *v)
 	case "WebhookCreatedActivityLogEntry":
 		*v = new(GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry)
@@ -16477,6 +16925,14 @@ func __marshalGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogE
 		result := struct {
 			TypeName string `json:"__typename"`
 			*GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry:
+		typename = "PostgresBackupActivityLogEntry"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry
 		}{typename, v}
 		return json.Marshal(result)
 	case *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry:
@@ -16869,6 +17325,14 @@ func __marshalGetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogE
 		result := struct {
 			TypeName string `json:"__typename"`
 			*GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry:
+		typename = "WebhookAutoDisabledActivityLogEntry"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry
 		}{typename, v}
 		return json.Marshal(result)
 	case *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry:
@@ -17746,6 +18210,47 @@ func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryC
 
 // GetEnvironmentName returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
 func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry) GetEnvironmentName() *string {
+	return v.EnvironmentName
+}
+
+// GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry includes the requested fields of the GraphQL type PostgresBackupActivityLogEntry.
+// The GraphQL type's documentation follows.
+//
+// Activity log entry for a standalone Postgres backup request or deletion request.
+type GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry struct {
+	Typename *string `json:"__typename"`
+	// Interface for activity log entries.
+	Actor string `json:"actor"`
+	// Interface for activity log entries.
+	CreatedAt time.Time `json:"createdAt"`
+	// Interface for activity log entries.
+	Message string `json:"message"`
+	// Interface for activity log entries.
+	EnvironmentName *string `json:"environmentName"`
+}
+
+// GetTypename returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Typename, and is useful for accessing the field via an interface.
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetTypename() *string {
+	return v.Typename
+}
+
+// GetActor returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Actor, and is useful for accessing the field via an interface.
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetActor() string {
+	return v.Actor
+}
+
+// GetCreatedAt returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetCreatedAt() time.Time {
+	return v.CreatedAt
+}
+
+// GetMessage returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Message, and is useful for accessing the field via an interface.
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetMessage() string {
+	return v.Message
+}
+
+// GetEnvironmentName returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetEnvironmentName() *string {
 	return v.EnvironmentName
 }
 
@@ -19626,6 +20131,47 @@ func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryC
 
 // GetEnvironmentName returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
 func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry) GetEnvironmentName() *string {
+	return v.EnvironmentName
+}
+
+// GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry includes the requested fields of the GraphQL type WebhookAutoDisabledActivityLogEntry.
+// The GraphQL type's documentation follows.
+//
+// An activity log entry for automatically disabling a webhook subscription after repeated delivery failures.
+type GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry struct {
+	Typename *string `json:"__typename"`
+	// Interface for activity log entries.
+	Actor string `json:"actor"`
+	// Interface for activity log entries.
+	CreatedAt time.Time `json:"createdAt"`
+	// Interface for activity log entries.
+	Message string `json:"message"`
+	// Interface for activity log entries.
+	EnvironmentName *string `json:"environmentName"`
+}
+
+// GetTypename returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Typename, and is useful for accessing the field via an interface.
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetTypename() *string {
+	return v.Typename
+}
+
+// GetActor returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Actor, and is useful for accessing the field via an interface.
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetActor() string {
+	return v.Actor
+}
+
+// GetCreatedAt returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetCreatedAt() time.Time {
+	return v.CreatedAt
+}
+
+// GetMessage returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Message, and is useful for accessing the field via an interface.
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetMessage() string {
+	return v.Message
+}
+
+// GetEnvironmentName returns GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *GetJobActivityTeamJobsJobConnectionNodesJobActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetEnvironmentName() *string {
 	return v.EnvironmentName
 }
 
@@ -21698,6 +22244,189 @@ func (v *GetPostgresAccessStatusTeamEnvironmentPostgresAccess) GetState() Postgr
 // GetMessage returns GetPostgresAccessStatusTeamEnvironmentPostgresAccess.Message, and is useful for accessing the field via an interface.
 func (v *GetPostgresAccessStatusTeamEnvironmentPostgresAccess) GetMessage() *string { return v.Message }
 
+// GetPostgresBackupResponse is returned by GetPostgresBackup on success.
+type GetPostgresBackupResponse struct {
+	// Get a team by its slug.
+	Team GetPostgresBackupTeam `json:"team"`
+}
+
+// GetTeam returns GetPostgresBackupResponse.Team, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupResponse) GetTeam() GetPostgresBackupTeam { return v.Team }
+
+// GetPostgresBackupTeam includes the requested fields of the GraphQL type Team.
+// The GraphQL type's documentation follows.
+//
+// The team type represents a team on the [Nais platform](https://nais.io/).
+//
+// Learn more about what Nais teams are and what they can be used for in the [official Nais documentation](https://docs.nais.io/explanations/team/).
+//
+// External resources (e.g. entraIDGroupID, gitHubTeamSlug) are managed by the platform.
+type GetPostgresBackupTeam struct {
+	// Get a specific environment for the team.
+	Environment GetPostgresBackupTeamEnvironment `json:"environment"`
+}
+
+// GetEnvironment returns GetPostgresBackupTeam.Environment, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeam) GetEnvironment() GetPostgresBackupTeamEnvironment {
+	return v.Environment
+}
+
+// GetPostgresBackupTeamEnvironment includes the requested fields of the GraphQL type TeamEnvironment.
+type GetPostgresBackupTeamEnvironment struct {
+	// Look up a standalone Postgres backup by name.
+	PostgresBackup GetPostgresBackupTeamEnvironmentPostgresBackup `json:"postgresBackup"`
+}
+
+// GetPostgresBackup returns GetPostgresBackupTeamEnvironment.PostgresBackup, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironment) GetPostgresBackup() GetPostgresBackupTeamEnvironmentPostgresBackup {
+	return v.PostgresBackup
+}
+
+// GetPostgresBackupTeamEnvironmentPostgresBackup includes the requested fields of the GraphQL type PostgresBackup.
+// The GraphQL type's documentation follows.
+//
+// A standalone backup, independent of the source database's point-in-time recovery window.
+type GetPostgresBackupTeamEnvironmentPostgresBackup struct {
+	PostgresBackupFields `json:"-"`
+}
+
+// GetName returns GetPostgresBackupTeamEnvironmentPostgresBackup.Name, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetName() string {
+	return v.PostgresBackupFields.Name
+}
+
+// GetSourcePostgres returns GetPostgresBackupTeamEnvironmentPostgresBackup.SourcePostgres, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetSourcePostgres() string {
+	return v.PostgresBackupFields.SourcePostgres
+}
+
+// GetPhase returns GetPostgresBackupTeamEnvironmentPostgresBackup.Phase, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetPhase() PostgresBackupPhase {
+	return v.PostgresBackupFields.Phase
+}
+
+// GetRetentionDays returns GetPostgresBackupTeamEnvironmentPostgresBackup.RetentionDays, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetRetentionDays() int {
+	return v.PostgresBackupFields.RetentionDays
+}
+
+// GetCreatedAt returns GetPostgresBackupTeamEnvironmentPostgresBackup.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetCreatedAt() time.Time {
+	return v.PostgresBackupFields.CreatedAt
+}
+
+// GetCompletedAt returns GetPostgresBackupTeamEnvironmentPostgresBackup.CompletedAt, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetCompletedAt() *time.Time {
+	return v.PostgresBackupFields.CompletedAt
+}
+
+// GetExpiresAt returns GetPostgresBackupTeamEnvironmentPostgresBackup.ExpiresAt, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetExpiresAt() *time.Time {
+	return v.PostgresBackupFields.ExpiresAt
+}
+
+// GetSizeBytes returns GetPostgresBackupTeamEnvironmentPostgresBackup.SizeBytes, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetSizeBytes() *int {
+	return v.PostgresBackupFields.SizeBytes
+}
+
+// GetMajorVersion returns GetPostgresBackupTeamEnvironmentPostgresBackup.MajorVersion, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetMajorVersion() *string {
+	return v.PostgresBackupFields.MajorVersion
+}
+
+// GetDiskSize returns GetPostgresBackupTeamEnvironmentPostgresBackup.DiskSize, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetDiskSize() *string {
+	return v.PostgresBackupFields.DiskSize
+}
+
+// GetErrorMessage returns GetPostgresBackupTeamEnvironmentPostgresBackup.ErrorMessage, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetErrorMessage() *string {
+	return v.PostgresBackupFields.ErrorMessage
+}
+
+// GetTeamEnvironment returns GetPostgresBackupTeamEnvironmentPostgresBackup.TeamEnvironment, and is useful for accessing the field via an interface.
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) GetTeamEnvironment() PostgresBackupFieldsTeamEnvironment {
+	return v.PostgresBackupFields.TeamEnvironment
+}
+
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetPostgresBackupTeamEnvironmentPostgresBackup
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetPostgresBackupTeamEnvironmentPostgresBackup = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PostgresBackupFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetPostgresBackupTeamEnvironmentPostgresBackup struct {
+	Name string `json:"name"`
+
+	SourcePostgres string `json:"sourcePostgres"`
+
+	Phase PostgresBackupPhase `json:"phase"`
+
+	RetentionDays int `json:"retentionDays"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	CompletedAt *time.Time `json:"completedAt"`
+
+	ExpiresAt *time.Time `json:"expiresAt"`
+
+	SizeBytes *int `json:"sizeBytes"`
+
+	MajorVersion *string `json:"majorVersion"`
+
+	DiskSize *string `json:"diskSize"`
+
+	ErrorMessage *string `json:"errorMessage"`
+
+	TeamEnvironment PostgresBackupFieldsTeamEnvironment `json:"teamEnvironment"`
+}
+
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetPostgresBackupTeamEnvironmentPostgresBackup) __premarshalJSON() (*__premarshalGetPostgresBackupTeamEnvironmentPostgresBackup, error) {
+	var retval __premarshalGetPostgresBackupTeamEnvironmentPostgresBackup
+
+	retval.Name = v.PostgresBackupFields.Name
+	retval.SourcePostgres = v.PostgresBackupFields.SourcePostgres
+	retval.Phase = v.PostgresBackupFields.Phase
+	retval.RetentionDays = v.PostgresBackupFields.RetentionDays
+	retval.CreatedAt = v.PostgresBackupFields.CreatedAt
+	retval.CompletedAt = v.PostgresBackupFields.CompletedAt
+	retval.ExpiresAt = v.PostgresBackupFields.ExpiresAt
+	retval.SizeBytes = v.PostgresBackupFields.SizeBytes
+	retval.MajorVersion = v.PostgresBackupFields.MajorVersion
+	retval.DiskSize = v.PostgresBackupFields.DiskSize
+	retval.ErrorMessage = v.PostgresBackupFields.ErrorMessage
+	retval.TeamEnvironment = v.PostgresBackupFields.TeamEnvironment
+	return &retval, nil
+}
+
 // GetPostgresResponse is returned by GetPostgres on success.
 type GetPostgresResponse struct {
 	// Get a team by its slug.
@@ -21825,8 +22554,8 @@ func (v *GetPostgresTeamEnvironmentPostgresLabelsResourceLabel) GetValue() strin
 type GetPostgresTeamEnvironmentPostgresRecovery struct {
 	// Name of the source database. It may have been deleted since.
 	SourcePostgres string `json:"sourcePostgres"`
-	// The point in time restored to.
-	TargetTime time.Time `json:"targetTime"`
+	// The point in time restored to, when restored using point-in-time recovery.
+	TargetTime *time.Time `json:"targetTime"`
 	// True once the database is independent of the source and has its own backup.
 	Completed bool `json:"completed"`
 	// Why recovery failed, if it did.
@@ -21839,7 +22568,7 @@ func (v *GetPostgresTeamEnvironmentPostgresRecovery) GetSourcePostgres() string 
 }
 
 // GetTargetTime returns GetPostgresTeamEnvironmentPostgresRecovery.TargetTime, and is useful for accessing the field via an interface.
-func (v *GetPostgresTeamEnvironmentPostgresRecovery) GetTargetTime() time.Time { return v.TargetTime }
+func (v *GetPostgresTeamEnvironmentPostgresRecovery) GetTargetTime() *time.Time { return v.TargetTime }
 
 // GetCompleted returns GetPostgresTeamEnvironmentPostgresRecovery.Completed, and is useful for accessing the field via an interface.
 func (v *GetPostgresTeamEnvironmentPostgresRecovery) GetCompleted() bool { return v.Completed }
@@ -22049,6 +22778,7 @@ func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActiv
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesOpenSearchCredentialsCreatedActivityLogEntry
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesOpenSearchDeletedActivityLogEntry
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry
+// GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresDeletedActivityLogEntry
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresGrantAccessActivityLogEntry
@@ -22098,6 +22828,7 @@ func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActiv
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesValkeyUpdatedActivityLogEntry
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesVulnerabilitySuppressionActivityLogEntry
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry
+// GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookDeletedActivityLogEntry
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookUpdatedActivityLogEntry
@@ -22173,6 +22904,8 @@ func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActiv
 func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesOpenSearchDeletedActivityLogEntry) implementsGraphQLInterfaceGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry) implementsGraphQLInterfaceGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
+}
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) implementsGraphQLInterfaceGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry) implementsGraphQLInterfaceGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
@@ -22272,6 +23005,8 @@ func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActiv
 }
 func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry) implementsGraphQLInterfaceGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) implementsGraphQLInterfaceGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
+}
 func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry) implementsGraphQLInterfaceGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookDeletedActivityLogEntry) implementsGraphQLInterfaceGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
@@ -22358,6 +23093,9 @@ func __unmarshalGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityL
 		return json.Unmarshal(b, *v)
 	case "OpenSearchUpdatedActivityLogEntry":
 		*v = new(GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry)
+		return json.Unmarshal(b, *v)
+	case "PostgresBackupActivityLogEntry":
+		*v = new(GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry)
 		return json.Unmarshal(b, *v)
 	case "PostgresCreatedActivityLogEntry":
 		*v = new(GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry)
@@ -22505,6 +23243,9 @@ func __unmarshalGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityL
 		return json.Unmarshal(b, *v)
 	case "VulnerabilityUpdatedActivityLogEntry":
 		*v = new(GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry)
+		return json.Unmarshal(b, *v)
+	case "WebhookAutoDisabledActivityLogEntry":
+		*v = new(GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry)
 		return json.Unmarshal(b, *v)
 	case "WebhookCreatedActivityLogEntry":
 		*v = new(GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry)
@@ -22702,6 +23443,14 @@ func __marshalGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLog
 		result := struct {
 			TypeName string `json:"__typename"`
 			*GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry:
+		typename = "PostgresBackupActivityLogEntry"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry
 		}{typename, v}
 		return json.Marshal(result)
 	case *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry:
@@ -23094,6 +23843,14 @@ func __marshalGetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLog
 		result := struct {
 			TypeName string `json:"__typename"`
 			*GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry:
+		typename = "WebhookAutoDisabledActivityLogEntry"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry
 		}{typename, v}
 		return json.Marshal(result)
 	case *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry:
@@ -23971,6 +24728,47 @@ func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActiv
 
 // GetEnvironmentName returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
 func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry) GetEnvironmentName() *string {
+	return v.EnvironmentName
+}
+
+// GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry includes the requested fields of the GraphQL type PostgresBackupActivityLogEntry.
+// The GraphQL type's documentation follows.
+//
+// Activity log entry for a standalone Postgres backup request or deletion request.
+type GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry struct {
+	Typename *string `json:"__typename"`
+	// Interface for activity log entries.
+	Actor string `json:"actor"`
+	// Interface for activity log entries.
+	CreatedAt time.Time `json:"createdAt"`
+	// Interface for activity log entries.
+	Message string `json:"message"`
+	// Interface for activity log entries.
+	EnvironmentName *string `json:"environmentName"`
+}
+
+// GetTypename returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Typename, and is useful for accessing the field via an interface.
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetTypename() *string {
+	return v.Typename
+}
+
+// GetActor returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Actor, and is useful for accessing the field via an interface.
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetActor() string {
+	return v.Actor
+}
+
+// GetCreatedAt returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetCreatedAt() time.Time {
+	return v.CreatedAt
+}
+
+// GetMessage returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Message, and is useful for accessing the field via an interface.
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetMessage() string {
+	return v.Message
+}
+
+// GetEnvironmentName returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetEnvironmentName() *string {
 	return v.EnvironmentName
 }
 
@@ -25854,6 +26652,47 @@ func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActiv
 	return v.EnvironmentName
 }
 
+// GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry includes the requested fields of the GraphQL type WebhookAutoDisabledActivityLogEntry.
+// The GraphQL type's documentation follows.
+//
+// An activity log entry for automatically disabling a webhook subscription after repeated delivery failures.
+type GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry struct {
+	Typename *string `json:"__typename"`
+	// Interface for activity log entries.
+	Actor string `json:"actor"`
+	// Interface for activity log entries.
+	CreatedAt time.Time `json:"createdAt"`
+	// Interface for activity log entries.
+	Message string `json:"message"`
+	// Interface for activity log entries.
+	EnvironmentName *string `json:"environmentName"`
+}
+
+// GetTypename returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Typename, and is useful for accessing the field via an interface.
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetTypename() *string {
+	return v.Typename
+}
+
+// GetActor returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Actor, and is useful for accessing the field via an interface.
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetActor() string {
+	return v.Actor
+}
+
+// GetCreatedAt returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetCreatedAt() time.Time {
+	return v.CreatedAt
+}
+
+// GetMessage returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Message, and is useful for accessing the field via an interface.
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetMessage() string {
+	return v.Message
+}
+
+// GetEnvironmentName returns GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetEnvironmentName() *string {
+	return v.EnvironmentName
+}
+
 // GetSecretActivityTeamSecretsSecretConnectionNodesSecretActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry includes the requested fields of the GraphQL type WebhookCreatedActivityLogEntry.
 // The GraphQL type's documentation follows.
 //
@@ -26468,6 +27307,7 @@ func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnection) __premarshalJ
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearchCredentialsCreatedActivityLogEntry
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearchDeletedActivityLogEntry
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry
+// GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresDeletedActivityLogEntry
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresGrantAccessActivityLogEntry
@@ -26517,6 +27357,7 @@ func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnection) __premarshalJ
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesValkeyUpdatedActivityLogEntry
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesVulnerabilitySuppressionActivityLogEntry
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry
+// GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookDeletedActivityLogEntry
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookUpdatedActivityLogEntry
@@ -26602,6 +27443,8 @@ func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearch
 func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearchDeletedActivityLogEntry) implementsGraphQLInterfaceGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry) implementsGraphQLInterfaceGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
+}
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) implementsGraphQLInterfaceGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry) implementsGraphQLInterfaceGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
@@ -26701,6 +27544,8 @@ func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesVulnerabil
 }
 func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry) implementsGraphQLInterfaceGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) implementsGraphQLInterfaceGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
+}
 func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry) implementsGraphQLInterfaceGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
 }
 func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookDeletedActivityLogEntry) implementsGraphQLInterfaceGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesActivityLogEntry() {
@@ -26787,6 +27632,9 @@ func __unmarshalGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesAct
 		return json.Unmarshal(b, *v)
 	case "OpenSearchUpdatedActivityLogEntry":
 		*v = new(GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry)
+		return json.Unmarshal(b, *v)
+	case "PostgresBackupActivityLogEntry":
+		*v = new(GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry)
 		return json.Unmarshal(b, *v)
 	case "PostgresCreatedActivityLogEntry":
 		*v = new(GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry)
@@ -26934,6 +27782,9 @@ func __unmarshalGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesAct
 		return json.Unmarshal(b, *v)
 	case "VulnerabilityUpdatedActivityLogEntry":
 		*v = new(GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry)
+		return json.Unmarshal(b, *v)
+	case "WebhookAutoDisabledActivityLogEntry":
+		*v = new(GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry)
 		return json.Unmarshal(b, *v)
 	case "WebhookCreatedActivityLogEntry":
 		*v = new(GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry)
@@ -27131,6 +27982,14 @@ func __marshalGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesActiv
 		result := struct {
 			TypeName string `json:"__typename"`
 			*GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry:
+		typename = "PostgresBackupActivityLogEntry"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry
 		}{typename, v}
 		return json.Marshal(result)
 	case *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresCreatedActivityLogEntry:
@@ -27523,6 +28382,14 @@ func __marshalGetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesActiv
 		result := struct {
 			TypeName string `json:"__typename"`
 			*GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesVulnerabilityUpdatedActivityLogEntry
+		}{typename, v}
+		return json.Marshal(result)
+	case *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry:
+		typename = "WebhookAutoDisabledActivityLogEntry"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry
 		}{typename, v}
 		return json.Marshal(result)
 	case *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry:
@@ -28708,6 +29575,61 @@ func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearch
 
 // GetResourceName returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry.ResourceName, and is useful for accessing the field via an interface.
 func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesOpenSearchUpdatedActivityLogEntry) GetResourceName() string {
+	return v.ResourceName
+}
+
+// GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry includes the requested fields of the GraphQL type PostgresBackupActivityLogEntry.
+// The GraphQL type's documentation follows.
+//
+// Activity log entry for a standalone Postgres backup request or deletion request.
+type GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry struct {
+	Typename *string `json:"__typename"`
+	// Interface for activity log entries.
+	Actor string `json:"actor"`
+	// Interface for activity log entries.
+	CreatedAt time.Time `json:"createdAt"`
+	// Interface for activity log entries.
+	Message string `json:"message"`
+	// Interface for activity log entries.
+	EnvironmentName *string `json:"environmentName"`
+	// Interface for activity log entries.
+	ResourceType ActivityLogEntryResourceType `json:"resourceType"`
+	// Interface for activity log entries.
+	ResourceName string `json:"resourceName"`
+}
+
+// GetTypename returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Typename, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetTypename() *string {
+	return v.Typename
+}
+
+// GetActor returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Actor, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetActor() string {
+	return v.Actor
+}
+
+// GetCreatedAt returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetCreatedAt() time.Time {
+	return v.CreatedAt
+}
+
+// GetMessage returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.Message, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetMessage() string {
+	return v.Message
+}
+
+// GetEnvironmentName returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetEnvironmentName() *string {
+	return v.EnvironmentName
+}
+
+// GetResourceType returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.ResourceType, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetResourceType() ActivityLogEntryResourceType {
+	return v.ResourceType
+}
+
+// GetResourceName returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry.ResourceName, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesPostgresBackupActivityLogEntry) GetResourceName() string {
 	return v.ResourceName
 }
 
@@ -31277,6 +32199,61 @@ func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesVulnerabil
 	return v.ResourceName
 }
 
+// GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry includes the requested fields of the GraphQL type WebhookAutoDisabledActivityLogEntry.
+// The GraphQL type's documentation follows.
+//
+// An activity log entry for automatically disabling a webhook subscription after repeated delivery failures.
+type GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry struct {
+	Typename *string `json:"__typename"`
+	// Interface for activity log entries.
+	Actor string `json:"actor"`
+	// Interface for activity log entries.
+	CreatedAt time.Time `json:"createdAt"`
+	// Interface for activity log entries.
+	Message string `json:"message"`
+	// Interface for activity log entries.
+	EnvironmentName *string `json:"environmentName"`
+	// Interface for activity log entries.
+	ResourceType ActivityLogEntryResourceType `json:"resourceType"`
+	// Interface for activity log entries.
+	ResourceName string `json:"resourceName"`
+}
+
+// GetTypename returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Typename, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetTypename() *string {
+	return v.Typename
+}
+
+// GetActor returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Actor, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetActor() string {
+	return v.Actor
+}
+
+// GetCreatedAt returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetCreatedAt() time.Time {
+	return v.CreatedAt
+}
+
+// GetMessage returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.Message, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetMessage() string {
+	return v.Message
+}
+
+// GetEnvironmentName returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetEnvironmentName() *string {
+	return v.EnvironmentName
+}
+
+// GetResourceType returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.ResourceType, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetResourceType() ActivityLogEntryResourceType {
+	return v.ResourceType
+}
+
+// GetResourceName returns GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry.ResourceName, and is useful for accessing the field via an interface.
+func (v *GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookAutoDisabledActivityLogEntry) GetResourceName() string {
+	return v.ResourceName
+}
+
 // GetTeamActivityTeamActivityLogActivityLogEntryConnectionNodesWebhookCreatedActivityLogEntry includes the requested fields of the GraphQL type WebhookCreatedActivityLogEntry.
 // The GraphQL type's documentation follows.
 //
@@ -32766,6 +33743,222 @@ type GetTeamKafkaTopicsTeamKafkaTopicsKafkaTopicConnectionNodesKafkaTopicTeamEnv
 // GetName returns GetTeamKafkaTopicsTeamKafkaTopicsKafkaTopicConnectionNodesKafkaTopicTeamEnvironmentEnvironment.Name, and is useful for accessing the field via an interface.
 func (v *GetTeamKafkaTopicsTeamKafkaTopicsKafkaTopicConnectionNodesKafkaTopicTeamEnvironmentEnvironment) GetName() string {
 	return v.Name
+}
+
+// GetTeamPostgresBackupsResponse is returned by GetTeamPostgresBackups on success.
+type GetTeamPostgresBackupsResponse struct {
+	// Get a team by its slug.
+	Team GetTeamPostgresBackupsTeam `json:"team"`
+}
+
+// GetTeam returns GetTeamPostgresBackupsResponse.Team, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsResponse) GetTeam() GetTeamPostgresBackupsTeam { return v.Team }
+
+// GetTeamPostgresBackupsTeam includes the requested fields of the GraphQL type Team.
+// The GraphQL type's documentation follows.
+//
+// The team type represents a team on the [Nais platform](https://nais.io/).
+//
+// Learn more about what Nais teams are and what they can be used for in the [official Nais documentation](https://docs.nais.io/explanations/team/).
+//
+// External resources (e.g. entraIDGroupID, gitHubTeamSlug) are managed by the platform.
+type GetTeamPostgresBackupsTeam struct {
+	// Standalone Postgres backups owned by the team, newest first. Available even after their source databases are deleted.
+	PostgresBackups GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnection `json:"postgresBackups"`
+}
+
+// GetPostgresBackups returns GetTeamPostgresBackupsTeam.PostgresBackups, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeam) GetPostgresBackups() GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnection {
+	return v.PostgresBackups
+}
+
+// GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnection includes the requested fields of the GraphQL type PostgresBackupConnection.
+// The GraphQL type's documentation follows.
+//
+// A page of standalone Postgres backups.
+type GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnection struct {
+	// Backups in this page.
+	Nodes []GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup `json:"nodes"`
+	// Pagination information.
+	PageInfo GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionPageInfo `json:"pageInfo"`
+}
+
+// GetNodes returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnection.Nodes, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnection) GetNodes() []GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup {
+	return v.Nodes
+}
+
+// GetPageInfo returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnection) GetPageInfo() GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionPageInfo {
+	return v.PageInfo
+}
+
+// GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup includes the requested fields of the GraphQL type PostgresBackup.
+// The GraphQL type's documentation follows.
+//
+// A standalone backup, independent of the source database's point-in-time recovery window.
+type GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup struct {
+	PostgresBackupFields `json:"-"`
+}
+
+// GetName returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.Name, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetName() string {
+	return v.PostgresBackupFields.Name
+}
+
+// GetSourcePostgres returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.SourcePostgres, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetSourcePostgres() string {
+	return v.PostgresBackupFields.SourcePostgres
+}
+
+// GetPhase returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.Phase, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetPhase() PostgresBackupPhase {
+	return v.PostgresBackupFields.Phase
+}
+
+// GetRetentionDays returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.RetentionDays, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetRetentionDays() int {
+	return v.PostgresBackupFields.RetentionDays
+}
+
+// GetCreatedAt returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.CreatedAt, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetCreatedAt() time.Time {
+	return v.PostgresBackupFields.CreatedAt
+}
+
+// GetCompletedAt returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.CompletedAt, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetCompletedAt() *time.Time {
+	return v.PostgresBackupFields.CompletedAt
+}
+
+// GetExpiresAt returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.ExpiresAt, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetExpiresAt() *time.Time {
+	return v.PostgresBackupFields.ExpiresAt
+}
+
+// GetSizeBytes returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.SizeBytes, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetSizeBytes() *int {
+	return v.PostgresBackupFields.SizeBytes
+}
+
+// GetMajorVersion returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.MajorVersion, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetMajorVersion() *string {
+	return v.PostgresBackupFields.MajorVersion
+}
+
+// GetDiskSize returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.DiskSize, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetDiskSize() *string {
+	return v.PostgresBackupFields.DiskSize
+}
+
+// GetErrorMessage returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.ErrorMessage, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetErrorMessage() *string {
+	return v.PostgresBackupFields.ErrorMessage
+}
+
+// GetTeamEnvironment returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup.TeamEnvironment, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) GetTeamEnvironment() PostgresBackupFieldsTeamEnvironment {
+	return v.PostgresBackupFields.TeamEnvironment
+}
+
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PostgresBackupFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup struct {
+	Name string `json:"name"`
+
+	SourcePostgres string `json:"sourcePostgres"`
+
+	Phase PostgresBackupPhase `json:"phase"`
+
+	RetentionDays int `json:"retentionDays"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	CompletedAt *time.Time `json:"completedAt"`
+
+	ExpiresAt *time.Time `json:"expiresAt"`
+
+	SizeBytes *int `json:"sizeBytes"`
+
+	MajorVersion *string `json:"majorVersion"`
+
+	DiskSize *string `json:"diskSize"`
+
+	ErrorMessage *string `json:"errorMessage"`
+
+	TeamEnvironment PostgresBackupFieldsTeamEnvironment `json:"teamEnvironment"`
+}
+
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup) __premarshalJSON() (*__premarshalGetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup, error) {
+	var retval __premarshalGetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionNodesPostgresBackup
+
+	retval.Name = v.PostgresBackupFields.Name
+	retval.SourcePostgres = v.PostgresBackupFields.SourcePostgres
+	retval.Phase = v.PostgresBackupFields.Phase
+	retval.RetentionDays = v.PostgresBackupFields.RetentionDays
+	retval.CreatedAt = v.PostgresBackupFields.CreatedAt
+	retval.CompletedAt = v.PostgresBackupFields.CompletedAt
+	retval.ExpiresAt = v.PostgresBackupFields.ExpiresAt
+	retval.SizeBytes = v.PostgresBackupFields.SizeBytes
+	retval.MajorVersion = v.PostgresBackupFields.MajorVersion
+	retval.DiskSize = v.PostgresBackupFields.DiskSize
+	retval.ErrorMessage = v.PostgresBackupFields.ErrorMessage
+	retval.TeamEnvironment = v.PostgresBackupFields.TeamEnvironment
+	return &retval, nil
+}
+
+// GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionPageInfo includes the requested fields of the GraphQL type PageInfo.
+// The GraphQL type's documentation follows.
+//
+// # This type is used for paginating the connection
+//
+// Learn more about how we have implemented pagination in the [GraphQL Best Practices documentation](https://graphql.org/learn/pagination/).
+type GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionPageInfo struct {
+	// Whether or not there exists a next page in the connection.
+	HasNextPage bool `json:"hasNextPage"`
+	// The cursor for the last item in the edges. This cursor is used when paginating forwards.
+	EndCursor *string `json:"endCursor"`
+}
+
+// GetHasNextPage returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionPageInfo.HasNextPage, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionPageInfo) GetHasNextPage() bool {
+	return v.HasNextPage
+}
+
+// GetEndCursor returns GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionPageInfo.EndCursor, and is useful for accessing the field via an interface.
+func (v *GetTeamPostgresBackupsTeamPostgresBackupsPostgresBackupConnectionPageInfo) GetEndCursor() *string {
+	return v.EndCursor
 }
 
 // GetTeamPostgresesResponse is returned by GetTeamPostgreses on success.
@@ -35341,6 +36534,135 @@ var AllPostgresAccessState = []PostgresAccessState{
 	PostgresAccessStateExpired,
 }
 
+// PostgresBackupFields includes the GraphQL fields of PostgresBackup requested by the fragment PostgresBackupFields.
+// The GraphQL type's documentation follows.
+//
+// A standalone backup, independent of the source database's point-in-time recovery window.
+type PostgresBackupFields struct {
+	// Name of the backup in its team environment.
+	Name string `json:"name"`
+	// Name of the source database. The database may no longer exist.
+	SourcePostgres string `json:"sourcePostgres"`
+	// Current phase of the backup.
+	Phase PostgresBackupPhase `json:"phase"`
+	// Requested retention in days, measured from completion.
+	RetentionDays int `json:"retentionDays"`
+	// When the backup was requested.
+	CreatedAt time.Time `json:"createdAt"`
+	// When the standalone copy was completed, if successful.
+	CompletedAt *time.Time `json:"completedAt"`
+	// When the backup expires, if known.
+	ExpiresAt *time.Time `json:"expiresAt"`
+	// Verified backup size in bytes, if known.
+	SizeBytes *int `json:"sizeBytes"`
+	// PostgreSQL major version recorded from the source database, if known.
+	MajorVersion *string `json:"majorVersion"`
+	// Disk size recorded from the source database, if known.
+	DiskSize *string `json:"diskSize"`
+	// User-facing message when the backup fails.
+	ErrorMessage *string `json:"errorMessage"`
+	// Team environment containing this backup.
+	TeamEnvironment PostgresBackupFieldsTeamEnvironment `json:"teamEnvironment"`
+}
+
+// GetName returns PostgresBackupFields.Name, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetName() string { return v.Name }
+
+// GetSourcePostgres returns PostgresBackupFields.SourcePostgres, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetSourcePostgres() string { return v.SourcePostgres }
+
+// GetPhase returns PostgresBackupFields.Phase, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetPhase() PostgresBackupPhase { return v.Phase }
+
+// GetRetentionDays returns PostgresBackupFields.RetentionDays, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetRetentionDays() int { return v.RetentionDays }
+
+// GetCreatedAt returns PostgresBackupFields.CreatedAt, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetCreatedAt() time.Time { return v.CreatedAt }
+
+// GetCompletedAt returns PostgresBackupFields.CompletedAt, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetCompletedAt() *time.Time { return v.CompletedAt }
+
+// GetExpiresAt returns PostgresBackupFields.ExpiresAt, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetExpiresAt() *time.Time { return v.ExpiresAt }
+
+// GetSizeBytes returns PostgresBackupFields.SizeBytes, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetSizeBytes() *int { return v.SizeBytes }
+
+// GetMajorVersion returns PostgresBackupFields.MajorVersion, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetMajorVersion() *string { return v.MajorVersion }
+
+// GetDiskSize returns PostgresBackupFields.DiskSize, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetDiskSize() *string { return v.DiskSize }
+
+// GetErrorMessage returns PostgresBackupFields.ErrorMessage, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetErrorMessage() *string { return v.ErrorMessage }
+
+// GetTeamEnvironment returns PostgresBackupFields.TeamEnvironment, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFields) GetTeamEnvironment() PostgresBackupFieldsTeamEnvironment {
+	return v.TeamEnvironment
+}
+
+// PostgresBackupFieldsTeamEnvironment includes the requested fields of the GraphQL type TeamEnvironment.
+type PostgresBackupFieldsTeamEnvironment struct {
+	// Get the environment.
+	Environment PostgresBackupFieldsTeamEnvironmentEnvironment `json:"environment"`
+}
+
+// GetEnvironment returns PostgresBackupFieldsTeamEnvironment.Environment, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFieldsTeamEnvironment) GetEnvironment() PostgresBackupFieldsTeamEnvironmentEnvironment {
+	return v.Environment
+}
+
+// PostgresBackupFieldsTeamEnvironmentEnvironment includes the requested fields of the GraphQL type Environment.
+// The GraphQL type's documentation follows.
+//
+// An environment represents a runtime environment for workloads.
+//
+// Learn more in the [official Nais documentation](https://docs.nais.io/workloads/explanations/environment/).
+type PostgresBackupFieldsTeamEnvironmentEnvironment struct {
+	// Unique name of the environment.
+	Name string `json:"name"`
+}
+
+// GetName returns PostgresBackupFieldsTeamEnvironmentEnvironment.Name, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFieldsTeamEnvironmentEnvironment) GetName() string { return v.Name }
+
+// Filters for standalone Postgres backups.
+type PostgresBackupFilter struct {
+	// Filters for standalone Postgres backups.
+	Environments []string `json:"environments"`
+	// Filters for standalone Postgres backups.
+	SourcePostgres *string `json:"sourcePostgres"`
+}
+
+// GetEnvironments returns PostgresBackupFilter.Environments, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFilter) GetEnvironments() []string { return v.Environments }
+
+// GetSourcePostgres returns PostgresBackupFilter.SourcePostgres, and is useful for accessing the field via an interface.
+func (v *PostgresBackupFilter) GetSourcePostgres() *string { return v.SourcePostgres }
+
+// Lifecycle phase of a standalone Postgres backup.
+type PostgresBackupPhase string
+
+const (
+	// The backup request is waiting for execution.
+	PostgresBackupPhasePreparing PostgresBackupPhase = "PREPARING"
+	// The backup or its standalone copy is in progress.
+	PostgresBackupPhaseCreating PostgresBackupPhase = "CREATING"
+	// The standalone backup was copied and verified.
+	PostgresBackupPhaseCompleted PostgresBackupPhase = "COMPLETED"
+	// The backup did not complete successfully.
+	PostgresBackupPhaseFailed PostgresBackupPhase = "FAILED"
+)
+
+var AllPostgresBackupPhase = []PostgresBackupPhase{
+	PostgresBackupPhasePreparing,
+	PostgresBackupPhaseCreating,
+	PostgresBackupPhaseCompleted,
+	PostgresBackupPhaseFailed,
+}
+
 // An explicit point-in-time recovery source for a new Postgres database.
 type PostgresRecoveryInput struct {
 	// An explicit point-in-time recovery source for a new Postgres database.
@@ -37280,9 +38602,9 @@ func (v *UpdateWorkloadEnvironmentVariableInput) GetValue() *string { return v.V
 
 // Filters for the list of users.
 type UserFilter struct {
-	// Include users from any of these categories. Omit this field to allow any source, including users without a recorded source. An empty list matches no users.
+	// Filters for the list of users.
 	Sources []UserSource `json:"sources"`
-	// True to include only global admins, false to include only non-admins. Omit this field to include both.
+	// Filters for the list of users.
 	IsAdmin *bool `json:"isAdmin,omitempty"`
 }
 
@@ -43107,6 +44429,14 @@ type __CreatePostgresAccessInput struct {
 // GetInput returns __CreatePostgresAccessInput.Input, and is useful for accessing the field via an interface.
 func (v *__CreatePostgresAccessInput) GetInput() CreatePostgresAccessInput { return v.Input }
 
+// __CreatePostgresBackupInput is used internally by genqlient
+type __CreatePostgresBackupInput struct {
+	Input CreatePostgresBackupInput `json:"input"`
+}
+
+// GetInput returns __CreatePostgresBackupInput.Input, and is useful for accessing the field via an interface.
+func (v *__CreatePostgresBackupInput) GetInput() CreatePostgresBackupInput { return v.Input }
+
 // __CreatePostgresInput is used internally by genqlient
 type __CreatePostgresInput struct {
 	Input CreatePostgresInput `json:"input"`
@@ -43699,6 +45029,22 @@ func (v *__GetPostgresAccessStatusInput) GetEnvironment() string { return v.Envi
 // GetName returns __GetPostgresAccessStatusInput.Name, and is useful for accessing the field via an interface.
 func (v *__GetPostgresAccessStatusInput) GetName() string { return v.Name }
 
+// __GetPostgresBackupInput is used internally by genqlient
+type __GetPostgresBackupInput struct {
+	Team        string `json:"team"`
+	Environment string `json:"environment"`
+	Name        string `json:"name"`
+}
+
+// GetTeam returns __GetPostgresBackupInput.Team, and is useful for accessing the field via an interface.
+func (v *__GetPostgresBackupInput) GetTeam() string { return v.Team }
+
+// GetEnvironment returns __GetPostgresBackupInput.Environment, and is useful for accessing the field via an interface.
+func (v *__GetPostgresBackupInput) GetEnvironment() string { return v.Environment }
+
+// GetName returns __GetPostgresBackupInput.Name, and is useful for accessing the field via an interface.
+func (v *__GetPostgresBackupInput) GetName() string { return v.Name }
+
 // __GetPostgresInput is used internally by genqlient
 type __GetPostgresInput struct {
 	Team        string `json:"team"`
@@ -43836,6 +45182,22 @@ func (v *__GetTeamKafkaTopicsInput) GetTeam() string { return v.Team }
 
 // GetFilter returns __GetTeamKafkaTopicsInput.Filter, and is useful for accessing the field via an interface.
 func (v *__GetTeamKafkaTopicsInput) GetFilter() *KafkaTopicFilter { return v.Filter }
+
+// __GetTeamPostgresBackupsInput is used internally by genqlient
+type __GetTeamPostgresBackupsInput struct {
+	Team   string                `json:"team"`
+	After  *string               `json:"after"`
+	Filter *PostgresBackupFilter `json:"filter"`
+}
+
+// GetTeam returns __GetTeamPostgresBackupsInput.Team, and is useful for accessing the field via an interface.
+func (v *__GetTeamPostgresBackupsInput) GetTeam() string { return v.Team }
+
+// GetAfter returns __GetTeamPostgresBackupsInput.After, and is useful for accessing the field via an interface.
+func (v *__GetTeamPostgresBackupsInput) GetAfter() *string { return v.After }
+
+// GetFilter returns __GetTeamPostgresBackupsInput.Filter, and is useful for accessing the field via an interface.
+func (v *__GetTeamPostgresBackupsInput) GetFilter() *PostgresBackupFilter { return v.Filter }
 
 // __GetTeamPostgresesInput is used internally by genqlient
 type __GetTeamPostgresesInput struct {
@@ -44914,6 +46276,60 @@ func CreatePostgresAccess(
 	}
 
 	data_ = &CreatePostgresAccessResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by CreatePostgresBackup.
+const CreatePostgresBackup_Operation = `
+mutation CreatePostgresBackup ($input: CreatePostgresBackupInput!) {
+	createPostgresBackup(input: $input) {
+		backup {
+			... PostgresBackupFields
+		}
+	}
+}
+fragment PostgresBackupFields on PostgresBackup {
+	name
+	sourcePostgres
+	phase
+	retentionDays
+	createdAt
+	completedAt
+	expiresAt
+	sizeBytes
+	majorVersion
+	diskSize
+	errorMessage
+	teamEnvironment {
+		environment {
+			name
+		}
+	}
+}
+`
+
+func CreatePostgresBackup(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input CreatePostgresBackupInput,
+) (data_ *CreatePostgresBackupResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "CreatePostgresBackup",
+		Query:  CreatePostgresBackup_Operation,
+		Variables: &__CreatePostgresBackupInput{
+			Input: input,
+		},
+	}
+
+	data_ = &CreatePostgresBackupResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
@@ -47004,6 +48420,66 @@ func GetPostgresAccessStatus(
 	return data_, err_
 }
 
+// The query executed by GetPostgresBackup.
+const GetPostgresBackup_Operation = `
+query GetPostgresBackup ($team: Slug!, $environment: String!, $name: String!) {
+	team(slug: $team) {
+		environment(name: $environment) {
+			postgresBackup(name: $name) {
+				... PostgresBackupFields
+			}
+		}
+	}
+}
+fragment PostgresBackupFields on PostgresBackup {
+	name
+	sourcePostgres
+	phase
+	retentionDays
+	createdAt
+	completedAt
+	expiresAt
+	sizeBytes
+	majorVersion
+	diskSize
+	errorMessage
+	teamEnvironment {
+		environment {
+			name
+		}
+	}
+}
+`
+
+func GetPostgresBackup(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	team string,
+	environment string,
+	name string,
+) (data_ *GetPostgresBackupResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetPostgresBackup",
+		Query:  GetPostgresBackup_Operation,
+		Variables: &__GetPostgresBackupInput{
+			Team:        team,
+			Environment: environment,
+			Name:        name,
+		},
+	}
+
+	data_ = &GetPostgresBackupResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The query executed by GetSecret.
 const GetSecret_Operation = `
 query GetSecret ($name: String!, $environmentName: String!, $teamSlug: Slug!) {
@@ -47429,6 +48905,70 @@ func GetTeamKafkaTopics(
 	}
 
 	data_ = &GetTeamKafkaTopicsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by GetTeamPostgresBackups.
+const GetTeamPostgresBackups_Operation = `
+query GetTeamPostgresBackups ($team: Slug!, $after: Cursor, $filter: PostgresBackupFilter) {
+	team(slug: $team) {
+		postgresBackups(first: 100, after: $after, filter: $filter) {
+			nodes {
+				... PostgresBackupFields
+			}
+			pageInfo {
+				hasNextPage
+				endCursor
+			}
+		}
+	}
+}
+fragment PostgresBackupFields on PostgresBackup {
+	name
+	sourcePostgres
+	phase
+	retentionDays
+	createdAt
+	completedAt
+	expiresAt
+	sizeBytes
+	majorVersion
+	diskSize
+	errorMessage
+	teamEnvironment {
+		environment {
+			name
+		}
+	}
+}
+`
+
+func GetTeamPostgresBackups(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	team string,
+	after *string,
+	filter *PostgresBackupFilter,
+) (data_ *GetTeamPostgresBackupsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetTeamPostgresBackups",
+		Query:  GetTeamPostgresBackups_Operation,
+		Variables: &__GetTeamPostgresBackupsInput{
+			Team:   team,
+			After:  after,
+			Filter: filter,
+		},
+	}
+
+	data_ = &GetTeamPostgresBackupsResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
