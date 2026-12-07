@@ -94,6 +94,46 @@ func TestDownloadBackupFilesResumesAndReplacesCorruptFiles(t *testing.T) {
 	}
 }
 
+func TestDownloadBackupFilesNeverFollowsSymlinksOutOfTheTargetDirectory(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		link string // path inside the target directory replaced by a symlink to outside
+	}{
+		{name: "symlinked parent directory", link: "pg-main"},
+		{name: "symlinked file", link: "nais-backup.json"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			server, files, _ := testBackupFiles(t, testBackupContents)
+			dir, outside := t.TempDir(), t.TempDir()
+			outsideFile := filepath.Join(outside, "victim")
+			if err := os.WriteFile(outsideFile, []byte("unrelated"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			target := outside
+			if tt.link == "nais-backup.json" {
+				target = outsideFile
+			}
+			if err := os.Symlink(target, filepath.Join(dir, tt.link)); err != nil {
+				t.Skipf("symlinks not supported: %v", err)
+			}
+
+			if err := DownloadBackupFiles(t.Context(), server.Client(), dir, files, func(BackupFileResult) {}); err == nil {
+				t.Fatal("expected download through a symlink out of the target directory to fail")
+			}
+			entries, err := os.ReadDir(outside)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(entries) != 1 || entries[0].Name() != "victim" {
+				t.Errorf("files written outside the target directory: %v", entries)
+			}
+			if got, _ := os.ReadFile(outsideFile); string(got) != "unrelated" {
+				t.Errorf("file outside the target directory was modified: %q", got)
+			}
+		})
+	}
+}
+
 func TestDownloadBackupFilesRejectsBadContentAndUnsafePaths(t *testing.T) {
 	for _, tt := range []struct {
 		name      string

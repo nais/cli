@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -73,20 +74,30 @@ type BackupFileResult struct {
 // Files already present with the expected size and SHA-256 are skipped, so an interrupted
 // download can be resumed by requesting new URLs and running again. Each file is written to
 // a temporary file and only renamed into place after its size and checksum are verified.
+// All file access goes through an [os.Root], so symlinks cannot redirect reads or writes
+// outside dir.
 func DownloadBackupFiles(ctx context.Context, httpClient *http.Client, dir string, files []*BackupDownloadFile, progress func(BackupFileResult)) error {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
+		return err
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = root.Close() }()
+
 	for _, f := range files {
 		local := filepath.FromSlash(f.Key)
 		if !filepath.IsLocal(local) {
 			return fmt.Errorf("refusing to write backup file outside the target directory: %q", f.Key)
 		}
-		target := filepath.Join(dir, local)
-		if ok, err := fileMatches(target, f.SizeBytes, f.SHA256); err != nil {
-			return err
+		if ok, err := fileMatches(root, local, f.SizeBytes, f.SHA256); err != nil {
+			return fmt.Errorf("checking %s: %w", f.Key, err)
 		} else if ok {
 			progress(BackupFileResult{File: f, Skipped: true})
 			continue
 		}
-		if err := downloadFile(ctx, httpClient, f, target); err != nil {
+		if err := downloadFile(ctx, httpClient, root, f, local); err != nil {
 			return fmt.Errorf("downloading %s: %w", f.Key, err)
 		}
 		progress(BackupFileResult{File: f})
@@ -94,8 +105,8 @@ func DownloadBackupFiles(ctx context.Context, httpClient *http.Client, dir strin
 	return nil
 }
 
-func fileMatches(path string, size int64, sha string) (bool, error) {
-	file, err := os.Open(path)
+func fileMatches(root *os.Root, name string, size int64, sha string) (bool, error) {
+	file, err := root.Open(name)
 	if errors.Is(err, os.ErrNotExist) {
 		return false, nil
 	}
@@ -117,8 +128,8 @@ func fileMatches(path string, size int64, sha string) (bool, error) {
 	return hex.EncodeToString(hash.Sum(nil)) == sha, nil
 }
 
-func downloadFile(ctx context.Context, httpClient *http.Client, f *BackupDownloadFile, target string) (err error) {
-	if err := os.MkdirAll(filepath.Dir(target), 0o750); err != nil {
+func downloadFile(ctx context.Context, httpClient *http.Client, root *os.Root, f *BackupDownloadFile, name string) (err error) {
+	if err := root.MkdirAll(filepath.Dir(name), 0o750); err != nil {
 		return err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, f.URL, nil)
@@ -137,14 +148,19 @@ func downloadFile(ctx context.Context, httpClient *http.Client, f *BackupDownloa
 		return fmt.Errorf("object storage returned %s", resp.Status)
 	}
 
-	tmp, err := os.CreateTemp(filepath.Dir(target), "."+filepath.Base(target)+".*.part")
+	suffix := make([]byte, 8)
+	if _, err := rand.Read(suffix); err != nil {
+		return err
+	}
+	tmpName := filepath.Join(filepath.Dir(name), "."+filepath.Base(name)+"."+hex.EncodeToString(suffix)+".part")
+	tmp, err := root.OpenFile(tmpName, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return err
 	}
 	defer func() {
 		if err != nil {
 			_ = tmp.Close()
-			_ = os.Remove(tmp.Name())
+			_ = root.Remove(tmpName)
 		}
 	}()
 	hash := sha256.New()
@@ -161,5 +177,5 @@ func downloadFile(ctx context.Context, httpClient *http.Client, f *BackupDownloa
 	if err = tmp.Close(); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), target)
+	return root.Rename(tmpName, name)
 }
