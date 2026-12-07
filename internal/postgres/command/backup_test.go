@@ -2,7 +2,10 @@ package command
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -20,9 +23,12 @@ import (
 
 const completedBackup = `{"name":"orders-backup","sourcePostgres":"orders","phase":"COMPLETED","retentionDays":30,"createdAt":"2026-11-20T10:00:00Z","completedAt":"2026-11-20T10:05:00Z","expiresAt":"2099-01-01T00:00:00Z","sizeBytes":75000000,"majorVersion":"18","diskSize":"20Gi","errorMessage":null,"teamEnvironment":{"environment":{"name":"dev-gcp"}}}`
 
+const backupObjectContent = "backup bytes"
+
 type backupAPI struct {
-	operations []string
-	variables  map[string]map[string]any
+	operations     []string
+	variables      map[string]map[string]any
+	objectRequests int
 }
 
 func runBackupCommand(t *testing.T, backup string, args ...string) (*backupAPI, string, error) {
@@ -36,6 +42,11 @@ func runBackupCommand(t *testing.T, backup string, args ...string) (*backupAPI, 
 	t.Cleanup(func() { os.Stdin = previous; _ = stdin.Close() })
 	api := &backupAPI{variables: map[string]map[string]any{}}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			api.objectRequests++
+			_, _ = w.Write([]byte(backupObjectContent))
+			return
+		}
 		var request struct {
 			OperationName string         `json:"operationName"`
 			Variables     map[string]any `json:"variables"`
@@ -55,6 +66,13 @@ func runBackupCommand(t *testing.T, backup string, args ...string) (*backupAPI, 
 			_, _ = w.Write([]byte(`{"data":{"team":{"environment":{"postgresBackup":` + backup + `}}}}`))
 		case "CreatePostgresBackup":
 			_, _ = w.Write([]byte(`{"data":{"createPostgresBackup":{"backup":` + backup + `}}}`))
+		case "CreatePostgresBackupDownload":
+			sum := sha256.Sum256([]byte(backupObjectContent))
+			file := func(key string) string {
+				return fmt.Sprintf(`{"key":%q,"url":"http://%s/objects/%s","sizeBytes":%d,"sha256":%q}`, key, r.Host, key, len(backupObjectContent), hex.EncodeToString(sum[:]))
+			}
+			_, _ = w.Write([]byte(`{"data":{"createPostgresBackupDownload":{"backup":{"name":"orders-backup"},"expiresAt":"2099-01-01T00:00:00Z","files":[` +
+				file("pg-orders-main/base/1/data.tar.lz4") + `,` + file("nais-backup.json") + `]}}}`))
 		case "DeletePostgresBackup":
 			_, _ = w.Write([]byte(`{"data":{"deletePostgresBackup":{"deletionRequested":true}}}`))
 		case "CreatePostgres":
@@ -266,5 +284,43 @@ func TestBackupNamesOffersOnlyRestorableBackupsForRestore(t *testing.T) {
 	}
 	if got := backupNames(backups, false, now); !slices.Equal(got, []string{"ready", "creating", "expired"}) {
 		t.Errorf("delete choices = %v", got)
+	}
+}
+
+func TestBackupDownload(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "out")
+	api, out, err := runBackupCommand(t, completedBackup, "download", "orders-backup", "-t", "my-team", "--dir", dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input, _ := api.variables["CreatePostgresBackupDownload"]["input"].(map[string]any)
+	if input["name"] != "orders-backup" || input["teamSlug"] != "my-team" || input["environmentName"] != "dev-gcp" {
+		t.Errorf("input = %v", input)
+	}
+	for _, key := range []string{"pg-orders-main/base/1/data.tar.lz4", "nais-backup.json"} {
+		got, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(key)))
+		if err != nil || string(got) != backupObjectContent {
+			t.Errorf("%s = %q, %v", key, got, err)
+		}
+	}
+	if !strings.Contains(out, "Downloaded 2 files and verified 0 already present files") {
+		t.Errorf("output = %q", out)
+	}
+}
+
+func TestBackupDownloadJSONPrintsURLsWithoutDownloading(t *testing.T) {
+	api, out, err := runBackupCommand(t, completedBackup, "download", "orders-backup", "-t", "my-team", "-e", "dev-gcp", "-o", "json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got postgres.BackupDownload
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("output is not JSON: %v\n%s", err, out)
+	}
+	if got.Backup != "orders-backup" || len(got.Files) != 2 || got.Files[0].URL == "" || got.Files[0].SHA256 == "" {
+		t.Errorf("output = %+v", got)
+	}
+	if api.objectRequests != 0 {
+		t.Errorf("-o json downloaded %d objects, want none", api.objectRequests)
 	}
 }

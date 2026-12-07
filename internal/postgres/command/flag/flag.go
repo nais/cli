@@ -85,6 +85,11 @@ type (
 		*Postgres
 		Yes bool `name:"yes" short:"y" usage:"Confirm irreversible deletion without a prompt."`
 	}
+	BackupDownload struct {
+		*Postgres
+		Dir    string `name:"dir" usage:"Directory to download into. Defaults to ./<backup>."`
+		Output Output `name:"output" short:"o" usage:"Set to json to print the signed URLs and checksums instead of downloading."`
+	}
 	BackupRestore struct {
 		*Postgres
 		Yes              bool             `name:"yes" short:"y" usage:"Confirm without a prompt."`
