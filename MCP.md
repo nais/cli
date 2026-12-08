@@ -205,7 +205,10 @@ Both tools only read Nais data. They do not change source, build, deploy or supp
 findings. Require evidence and explicit approval for suppression. With
 `include_details`, each finding has a `suppression_command`: the `nais vulnerability
 suppress` (or `unsuppress`) command to run once the developer has approved the state and
-reason. Add `--yes` when running it non-interactively, for example from an agent or script.
+reason. `STATE` is `not-affected` (the workload is not affected), `false-positive` (the finding
+is wrong) or `accepted-risk` (the team accepts the risk). Add `--yes` when running it
+non-interactively, for example from an agent or script. `nais vulnerability suppress --help`
+describes the command.
 
 #### Major-version migration
 
