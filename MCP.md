@@ -205,7 +205,7 @@ Both tools only read Nais data. They do not change source, build, deploy or supp
 findings. Require evidence and explicit approval for suppression. Each workload
 in the report has a `console_url` to its vulnerabilities page in Console, and each
 finding in `include_details` output links to the team's page for that vulnerability.
-A person suppresses findings there.
+A developer suppresses findings there.
 
 #### Major-version migration
 
