@@ -207,10 +207,9 @@ findings. Require evidence and explicit approval for suppression. With
 suppress` command to run once the developer has approved the state and reason. `STATE` is
 `not-affected` (the workload is not affected), `false-positive` (the finding is wrong) or
 `accepted-risk` (the team accepts the risk). Add `--yes` when running it non-interactively,
-for example from an agent or script. For a finding that already has an assessment, the
-command includes `--overwrite`: with `--yes`, existing assessments are only changed when
-`--overwrite` is set. `nais vulnerability suppress --help`
-describes the command.
+for example from an agent or script. The suggested command omits `--overwrite`, so with
+`--yes` it leaves existing assessments unchanged. To replace an assessment, show it to
+the developer and get separate approval before adding `--overwrite`.
 
 #### Major-version migration
 
