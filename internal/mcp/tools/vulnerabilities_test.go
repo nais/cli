@@ -77,7 +77,7 @@ func TestWorkloadVulnerabilityReportFilters(t *testing.T) {
 					Package: "pkg:npm/example", PackageType: "npm", OnlyWithFix: true, OnlyKnownExploited: true,
 					Labels: []string{"app=example"},
 				},
-			}, "")
+			}, consoleLinks{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -103,7 +103,7 @@ func TestWorkloadVulnerabilityReportInvalidFilters(t *testing.T) {
 	for _, filter := range []vulnerability.FindingFilters{
 		{Suppressed: "legacy"}, {Severities: []string{"urgent"}}, {Labels: []string{"missing-value"}}, {Package: "stdlib"},
 	} {
-		if _, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{FindingFilters: filter}, ""); err == nil {
+		if _, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{FindingFilters: filter}, consoleLinks{}); err == nil {
 			t.Errorf("invalid filter accepted: %+v", filter)
 		}
 	}
@@ -248,7 +248,7 @@ func TestWorkloadVulnerabilityReport(t *testing.T) {
 	})
 	report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
 		VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "application"}, IncludeDetails: true,
-	}, "https://console.example.com/")
+	}, consoleLinks{baseURL: "https://console.example.com/"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -356,7 +356,7 @@ func TestWorkloadVulnerabilityReportImageGrouping(t *testing.T) {
 				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{
 					Team: "nais", Name: "oracleverk", Kind: "job", Environments: []string{"dev-gcp", "prod-gcp"},
 				},
-			}, "")
+			}, consoleLinks{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -408,7 +408,7 @@ func TestWorkloadVulnerabilityReportCoverageFallbacks(t *testing.T) {
 			})
 			report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
 				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "job"}, IncludeDetails: true,
-			}, "")
+			}, consoleLinks{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -489,7 +489,7 @@ func TestWorkloadVulnerabilityReportTagMoves(t *testing.T) {
 			})
 			report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
 				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "job"}, IncludeDetails: true,
-			}, "")
+			}, consoleLinks{})
 			if tt.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || report.Complete {
 					t.Fatalf("err=%v complete=%v, want %q", err, report.Complete, tt.wantErr)
@@ -558,7 +558,7 @@ func TestWorkloadVulnerabilityReportFailures(t *testing.T) {
 			if failure == "missing environment" {
 				args.Environments = []string{"prod-gcp"}
 			}
-			report, err := getWorkloadVulnerabilityReport(t.Context(), client, args, "")
+			report, err := getWorkloadVulnerabilityReport(t.Context(), client, args, consoleLinks{})
 			if err == nil || report.Complete || len(report.Images) != 0 {
 				t.Fatalf("expected failure without partial success for %s; report=%+v err=%v", failure, report, err)
 			}

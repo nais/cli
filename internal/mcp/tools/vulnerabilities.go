@@ -106,7 +106,7 @@ func (t *toolContext) handleGetWorkloadVulnerabilityReport(ctx context.Context, 
 	if err != nil {
 		return GetWorkloadVulnerabilityReportOutput{}, err
 	}
-	return getWorkloadVulnerabilityReport(ctx, client, args, t.getConsoleBaseURL(ctx))
+	return getWorkloadVulnerabilityReport(ctx, client, args, consoleLinks{baseURL: t.getConsoleBaseURL(ctx)})
 }
 
 func (t *toolContext) handleGetWorkloadVulnerabilityStatus(ctx context.Context, _ mcp.CallToolRequest, args GetWorkloadVulnerabilityStatusInput) (GetWorkloadVulnerabilityStatusOutput, error) {
