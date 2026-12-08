@@ -204,11 +204,12 @@ retain the other conditions; no ready workload can hide an unready one.
 Both tools only read Nais data. They do not change source, build, deploy or suppress
 findings. Require evidence and explicit approval for suppression. With
 `include_details`, each finding has a `suppression_command`: the `nais vulnerability
-suppress` (or `unsuppress`) command to run once the developer has approved the state and
-reason. `STATE` is `not-affected` (the workload is not affected), `false-positive` (the finding
-is wrong) or `accepted-risk` (the team accepts the risk). Add `--yes` when running it
-non-interactively, for example from an agent or script. With `--yes`, findings that already
-have an assessment are left unchanged unless `--overwrite` is set. `nais vulnerability suppress --help`
+suppress` command to run once the developer has approved the state and reason. `STATE` is
+`not-affected` (the workload is not affected), `false-positive` (the finding is wrong) or
+`accepted-risk` (the team accepts the risk). Add `--yes` when running it non-interactively,
+for example from an agent or script. For a finding that already has an assessment, the
+command includes `--overwrite`: with `--yes`, existing assessments are only changed when
+`--overwrite` is set. `nais vulnerability suppress --help`
 describes the command.
 
 #### Major-version migration
@@ -284,7 +285,8 @@ You have access to the Nais MCP server for interacting with the Nais platform.
 - Use `__typename` for union/interface types
 - Include `pageInfo { hasNextPage endCursor }` for paginated results
 
-All operations are read-only and use the user's authenticated identity.
+All MCP operations are read-only and use the user's authenticated identity. Suppression changes
+only happen through the suggested CLI commands, after the developer approves them.
 ```
 
 ## Adding Task-Specific Tools

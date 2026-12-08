@@ -10,7 +10,7 @@ func TestSuppressionCommand(t *testing.T) {
 
 	finding.Suppression = &FindingReportSuppression{State: "NOT_AFFECTED"}
 	finding.PackageKey = "pkg:npm/it's"
-	if got, want := suppressionCommand(finding), `nais vulnerability unsuppress CVE-2026-1 app -t team -e dev --package 'pkg:npm/it'\''s'`; got != want {
-		t.Errorf("unsuppress command = %q, want %q", got, want)
+	if got, want := suppressionCommand(finding), `nais vulnerability suppress CVE-2026-1 app -t team -e dev --package 'pkg:npm/it'\''s' --state STATE --reason 'REASON' --overwrite`; got != want {
+		t.Errorf("overwrite command = %q, want %q", got, want)
 	}
 }

@@ -10,10 +10,11 @@ func suppressionCommand(f FindingReportDetails) string {
 		shellQuote(f.Identifier), shellQuote(f.WorkloadName),
 		"-t", shellQuote(f.Team), "-e", shellQuote(f.Environment), "--package", shellQuote(f.PackageKey),
 	}, " ")
+	command := "nais vulnerability suppress " + target + " --state STATE --reason 'REASON'"
 	if f.Suppression != nil {
-		return "nais vulnerability unsuppress " + target
+		command += " --overwrite"
 	}
-	return "nais vulnerability suppress " + target + " --state STATE --reason 'REASON'"
+	return command
 }
 
 var shellSafe = regexp.MustCompile(`^[A-Za-z0-9._:/@%+=,-]+$`)
