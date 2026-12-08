@@ -77,7 +77,7 @@ func TestWorkloadVulnerabilityReportFilters(t *testing.T) {
 					Package: "pkg:npm/example", PackageType: "npm", OnlyWithFix: true, OnlyKnownExploited: true,
 					Labels: []string{"app=example"},
 				},
-			})
+			}, "")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -103,7 +103,7 @@ func TestWorkloadVulnerabilityReportInvalidFilters(t *testing.T) {
 	for _, filter := range []vulnerability.FindingFilters{
 		{Suppressed: "legacy"}, {Severities: []string{"urgent"}}, {Labels: []string{"missing-value"}}, {Package: "stdlib"},
 	} {
-		if _, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{FindingFilters: filter}); err == nil {
+		if _, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{FindingFilters: filter}, ""); err == nil {
 			t.Errorf("invalid filter accepted: %+v", filter)
 		}
 	}
@@ -248,7 +248,7 @@ func TestWorkloadVulnerabilityReport(t *testing.T) {
 	})
 	report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
 		VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "application"}, IncludeDetails: true,
-	})
+	}, "https://console.example.com/")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -283,6 +283,14 @@ func TestWorkloadVulnerabilityReport(t *testing.T) {
 		prodAssessment.Suppression.Reason != "Prod assessment" || devAssessment.EPSS == nil || devAssessment.EPSS.Date != "2026-11-16" ||
 		unknown.Advisory != nil || unknown.EPSS != nil {
 		t.Errorf("nullable details or workload-specific assessments lost: %+v", image.Findings)
+	}
+	for _, workload := range image.Workloads {
+		if want := "https://console.example.com/team/nais/" + workload.Environment + "/app/oracleverk/vulnerabilities"; workload.ConsoleURL != want {
+			t.Errorf("workload Console link = %q, want %q", workload.ConsoleURL, want)
+		}
+	}
+	if want := "https://console.example.com/team/nais/vulnerabilities/CVE-1"; devAssessment.ConsoleURL != want {
+		t.Errorf("finding Console link = %q, want %q", devAssessment.ConsoleURL, want)
 	}
 	if image.Workloads[0].Coverage.Status != "SCANNED" || image.Workloads[0].Coverage.Error == nil || len(image.Warnings) != 1 ||
 		image.Workloads[0].Overview.UniqueVulnerabilityCount != 2 || image.Workloads[0].LatestDeployment == nil {
@@ -348,7 +356,7 @@ func TestWorkloadVulnerabilityReportImageGrouping(t *testing.T) {
 				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{
 					Team: "nais", Name: "oracleverk", Kind: "job", Environments: []string{"dev-gcp", "prod-gcp"},
 				},
-			})
+			}, "")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -400,7 +408,7 @@ func TestWorkloadVulnerabilityReportCoverageFallbacks(t *testing.T) {
 			})
 			report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
 				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "job"}, IncludeDetails: true,
-			})
+			}, "")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -481,7 +489,7 @@ func TestWorkloadVulnerabilityReportTagMoves(t *testing.T) {
 			})
 			report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
 				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "job"}, IncludeDetails: true,
-			})
+			}, "")
 			if tt.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || report.Complete {
 					t.Fatalf("err=%v complete=%v, want %q", err, report.Complete, tt.wantErr)
@@ -550,7 +558,7 @@ func TestWorkloadVulnerabilityReportFailures(t *testing.T) {
 			if failure == "missing environment" {
 				args.Environments = []string{"prod-gcp"}
 			}
-			report, err := getWorkloadVulnerabilityReport(t.Context(), client, args)
+			report, err := getWorkloadVulnerabilityReport(t.Context(), client, args, "")
 			if err == nil || report.Complete || len(report.Images) != 0 {
 				t.Fatalf("expected failure without partial success for %s; report=%+v err=%v", failure, report, err)
 			}

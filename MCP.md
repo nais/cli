@@ -202,7 +202,10 @@ state in this order: `digest_unavailable`, `not_deployed`, `scan_error`,
 retain the other conditions; no ready workload can hide an unready one.
 
 Both tools only read Nais data. They do not change source, build, deploy or suppress
-findings. Require evidence and explicit approval for suppression.
+findings. Require evidence and explicit approval for suppression. Each workload
+in the report has a `console_url` to its vulnerabilities page in Console, and each
+finding in `include_details` output links to the team's page for that vulnerability.
+A person suppresses findings there.
 
 #### Major-version migration
 
