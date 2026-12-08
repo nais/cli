@@ -41605,6 +41605,25 @@ func (v *MCPVulnerabilityTargetsTeamJobsJobConnectionPageInfo) __premarshalJSON(
 	return &retval, nil
 }
 
+// An assessment to set for a workload.
+type NewVulnerabilitySuppressionInput struct {
+	// An assessment to set for a workload.
+	Key VulnerabilitySuppressionKeyInput `json:"key"`
+	// An assessment to set for a workload.
+	State VulnerabilitySuppressionState `json:"state"`
+	// An assessment to set for a workload.
+	Reason string `json:"reason"`
+}
+
+// GetKey returns NewVulnerabilitySuppressionInput.Key, and is useful for accessing the field via an interface.
+func (v *NewVulnerabilitySuppressionInput) GetKey() VulnerabilitySuppressionKeyInput { return v.Key }
+
+// GetState returns NewVulnerabilitySuppressionInput.State, and is useful for accessing the field via an interface.
+func (v *NewVulnerabilitySuppressionInput) GetState() VulnerabilitySuppressionState { return v.State }
+
+// GetReason returns NewVulnerabilitySuppressionInput.Reason, and is useful for accessing the field via an interface.
+func (v *NewVulnerabilitySuppressionInput) GetReason() string { return v.Reason }
+
 // Input for filtering OpenSearch instances.
 type OpenSearchFilter struct {
 	// Input for filtering OpenSearch instances.
@@ -42982,6 +43001,61 @@ type SetRoleSetTeamMemberRoleSetTeamMemberRolePayloadMemberTeamMemberUser struct
 // GetName returns SetRoleSetTeamMemberRoleSetTeamMemberRolePayloadMemberTeamMemberUser.Name, and is useful for accessing the field via an interface.
 func (v *SetRoleSetTeamMemberRoleSetTeamMemberRolePayloadMemberTeamMemberUser) GetName() string {
 	return v.Name
+}
+
+// An atomic batch of assessments for one team.
+type SetVulnerabilitySuppressionsInput struct {
+	// An atomic batch of assessments for one team.
+	Team string `json:"team"`
+	// An atomic batch of assessments for one team.
+	Items []NewVulnerabilitySuppressionInput `json:"items"`
+}
+
+// GetTeam returns SetVulnerabilitySuppressionsInput.Team, and is useful for accessing the field via an interface.
+func (v *SetVulnerabilitySuppressionsInput) GetTeam() string { return v.Team }
+
+// GetItems returns SetVulnerabilitySuppressionsInput.Items, and is useful for accessing the field via an interface.
+func (v *SetVulnerabilitySuppressionsInput) GetItems() []NewVulnerabilitySuppressionInput {
+	return v.Items
+}
+
+// SetVulnerabilitySuppressionsResponse is returned by SetVulnerabilitySuppressions on success.
+type SetVulnerabilitySuppressionsResponse struct {
+	// Set workload assessments atomically. Until assessment writes are enabled, use updateImageVulnerability.
+	SetVulnerabilitySuppressions SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayload `json:"setVulnerabilitySuppressions"`
+}
+
+// GetSetVulnerabilitySuppressions returns SetVulnerabilitySuppressionsResponse.SetVulnerabilitySuppressions, and is useful for accessing the field via an interface.
+func (v *SetVulnerabilitySuppressionsResponse) GetSetVulnerabilitySuppressions() SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayload {
+	return v.SetVulnerabilitySuppressions
+}
+
+// SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayload includes the requested fields of the GraphQL type SetVulnerabilitySuppressionsPayload.
+// The GraphQL type's documentation follows.
+//
+// The assessments set by the batch, using canonical package and vulnerability identifiers.
+type SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayload struct {
+	// The assessments as stored.
+	Suppressions []SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayloadSuppressionsVulnerabilitySuppression `json:"suppressions"`
+}
+
+// GetSuppressions returns SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayload.Suppressions, and is useful for accessing the field via an interface.
+func (v *SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayload) GetSuppressions() []SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayloadSuppressionsVulnerabilitySuppression {
+	return v.Suppressions
+}
+
+// SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayloadSuppressionsVulnerabilitySuppression includes the requested fields of the GraphQL type VulnerabilitySuppression.
+// The GraphQL type's documentation follows.
+//
+// A current assessment for one workload, image repository, package and vulnerability.
+type SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayloadSuppressionsVulnerabilitySuppression struct {
+	// The workload owner's reason for the assessment.
+	Reason string `json:"reason"`
+}
+
+// GetReason returns SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayloadSuppressionsVulnerabilitySuppression.Reason, and is useful for accessing the field via an interface.
+func (v *SetVulnerabilitySuppressionsSetVulnerabilitySuppressionsSetVulnerabilitySuppressionsPayloadSuppressionsVulnerabilitySuppression) GetReason() string {
+	return v.Reason
 }
 
 type Severity string
@@ -47451,6 +47525,37 @@ func (v *VulnerabilitySeverityBuckets) GetLow() int { return v.Low }
 // GetUnknown returns VulnerabilitySeverityBuckets.Unknown, and is useful for accessing the field via an interface.
 func (v *VulnerabilitySeverityBuckets) GetUnknown() int { return v.Unknown }
 
+// Identifies an assessment within the mutation's team.
+type VulnerabilitySuppressionKeyInput struct {
+	// Identifies an assessment within the mutation's team.
+	Environment string `json:"environment"`
+	// Identifies an assessment within the mutation's team.
+	Workload string `json:"workload"`
+	// Identifies an assessment within the mutation's team.
+	ImageName string `json:"imageName"`
+	// Identifies an assessment within the mutation's team.
+	PackageKey string `json:"packageKey"`
+	// Identifies an assessment within the mutation's team.
+	VulnerabilityIdentifier string `json:"vulnerabilityIdentifier"`
+}
+
+// GetEnvironment returns VulnerabilitySuppressionKeyInput.Environment, and is useful for accessing the field via an interface.
+func (v *VulnerabilitySuppressionKeyInput) GetEnvironment() string { return v.Environment }
+
+// GetWorkload returns VulnerabilitySuppressionKeyInput.Workload, and is useful for accessing the field via an interface.
+func (v *VulnerabilitySuppressionKeyInput) GetWorkload() string { return v.Workload }
+
+// GetImageName returns VulnerabilitySuppressionKeyInput.ImageName, and is useful for accessing the field via an interface.
+func (v *VulnerabilitySuppressionKeyInput) GetImageName() string { return v.ImageName }
+
+// GetPackageKey returns VulnerabilitySuppressionKeyInput.PackageKey, and is useful for accessing the field via an interface.
+func (v *VulnerabilitySuppressionKeyInput) GetPackageKey() string { return v.PackageKey }
+
+// GetVulnerabilityIdentifier returns VulnerabilitySuppressionKeyInput.VulnerabilityIdentifier, and is useful for accessing the field via an interface.
+func (v *VulnerabilitySuppressionKeyInput) GetVulnerabilityIdentifier() string {
+	return v.VulnerabilityIdentifier
+}
+
 // A workload owner's current assessment of a vulnerability finding.
 type VulnerabilitySuppressionState string
 
@@ -48300,6 +48405,208 @@ func (v *VulnerabilityWorkloadOverviewDetailsVulnerabilityOverviewVulnerabilityW
 	retval.ScannedAt = v.VulnerabilityScanCoverage.ScannedAt
 	retval.Error = v.VulnerabilityScanCoverage.Error
 	return &retval, nil
+}
+
+// VulnerabilityWorkloadTypeResponse is returned by VulnerabilityWorkloadType on success.
+type VulnerabilityWorkloadTypeResponse struct {
+	// Get a team by its slug.
+	Team VulnerabilityWorkloadTypeTeam `json:"team"`
+}
+
+// GetTeam returns VulnerabilityWorkloadTypeResponse.Team, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadTypeResponse) GetTeam() VulnerabilityWorkloadTypeTeam { return v.Team }
+
+// VulnerabilityWorkloadTypeTeam includes the requested fields of the GraphQL type Team.
+// The GraphQL type's documentation follows.
+//
+// The team type represents a team on the [Nais platform](https://nais.io/).
+//
+// Learn more about what Nais teams are and what they can be used for in the [official Nais documentation](https://docs.nais.io/explanations/team/).
+//
+// External resources (e.g. entraIDGroupID, gitHubTeamSlug) are managed by the platform.
+type VulnerabilityWorkloadTypeTeam struct {
+	// Get a specific environment for the team.
+	Environment VulnerabilityWorkloadTypeTeamEnvironment `json:"environment"`
+}
+
+// GetEnvironment returns VulnerabilityWorkloadTypeTeam.Environment, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadTypeTeam) GetEnvironment() VulnerabilityWorkloadTypeTeamEnvironment {
+	return v.Environment
+}
+
+// VulnerabilityWorkloadTypeTeamEnvironment includes the requested fields of the GraphQL type TeamEnvironment.
+type VulnerabilityWorkloadTypeTeamEnvironment struct {
+	// Workload in the team environment.
+	Workload VulnerabilityWorkloadTypeTeamEnvironmentWorkload `json:"-"`
+}
+
+// GetWorkload returns VulnerabilityWorkloadTypeTeamEnvironment.Workload, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadTypeTeamEnvironment) GetWorkload() VulnerabilityWorkloadTypeTeamEnvironmentWorkload {
+	return v.Workload
+}
+
+func (v *VulnerabilityWorkloadTypeTeamEnvironment) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*VulnerabilityWorkloadTypeTeamEnvironment
+		Workload json.RawMessage `json:"workload"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.VulnerabilityWorkloadTypeTeamEnvironment = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.Workload
+		src := firstPass.Workload
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalVulnerabilityWorkloadTypeTeamEnvironmentWorkload(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal VulnerabilityWorkloadTypeTeamEnvironment.Workload: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalVulnerabilityWorkloadTypeTeamEnvironment struct {
+	Workload json.RawMessage `json:"workload"`
+}
+
+func (v *VulnerabilityWorkloadTypeTeamEnvironment) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *VulnerabilityWorkloadTypeTeamEnvironment) __premarshalJSON() (*__premarshalVulnerabilityWorkloadTypeTeamEnvironment, error) {
+	var retval __premarshalVulnerabilityWorkloadTypeTeamEnvironment
+
+	{
+
+		dst := &retval.Workload
+		src := v.Workload
+		var err error
+		*dst, err = __marshalVulnerabilityWorkloadTypeTeamEnvironmentWorkload(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal VulnerabilityWorkloadTypeTeamEnvironment.Workload: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// VulnerabilityWorkloadTypeTeamEnvironmentWorkload includes the requested fields of the GraphQL interface Workload.
+//
+// VulnerabilityWorkloadTypeTeamEnvironmentWorkload is implemented by the following types:
+// VulnerabilityWorkloadTypeTeamEnvironmentWorkloadApplication
+// VulnerabilityWorkloadTypeTeamEnvironmentWorkloadJob
+// The GraphQL type's documentation follows.
+//
+// Interface for workloads.
+type VulnerabilityWorkloadTypeTeamEnvironmentWorkload interface {
+	implementsGraphQLInterfaceVulnerabilityWorkloadTypeTeamEnvironmentWorkload()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() *string
+}
+
+func (v *VulnerabilityWorkloadTypeTeamEnvironmentWorkloadApplication) implementsGraphQLInterfaceVulnerabilityWorkloadTypeTeamEnvironmentWorkload() {
+}
+func (v *VulnerabilityWorkloadTypeTeamEnvironmentWorkloadJob) implementsGraphQLInterfaceVulnerabilityWorkloadTypeTeamEnvironmentWorkload() {
+}
+
+func __unmarshalVulnerabilityWorkloadTypeTeamEnvironmentWorkload(b []byte, v *VulnerabilityWorkloadTypeTeamEnvironmentWorkload) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "Application":
+		*v = new(VulnerabilityWorkloadTypeTeamEnvironmentWorkloadApplication)
+		return json.Unmarshal(b, *v)
+	case "Job":
+		*v = new(VulnerabilityWorkloadTypeTeamEnvironmentWorkloadJob)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing Workload.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for VulnerabilityWorkloadTypeTeamEnvironmentWorkload: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalVulnerabilityWorkloadTypeTeamEnvironmentWorkload(v *VulnerabilityWorkloadTypeTeamEnvironmentWorkload) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *VulnerabilityWorkloadTypeTeamEnvironmentWorkloadApplication:
+		typename = "Application"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*VulnerabilityWorkloadTypeTeamEnvironmentWorkloadApplication
+		}{typename, v}
+		return json.Marshal(result)
+	case *VulnerabilityWorkloadTypeTeamEnvironmentWorkloadJob:
+		typename = "Job"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*VulnerabilityWorkloadTypeTeamEnvironmentWorkloadJob
+		}{typename, v}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for VulnerabilityWorkloadTypeTeamEnvironmentWorkload: "%T"`, v)
+	}
+}
+
+// VulnerabilityWorkloadTypeTeamEnvironmentWorkloadApplication includes the requested fields of the GraphQL type Application.
+// The GraphQL type's documentation follows.
+//
+// An application lets you run one or more instances of a container image on the [Nais platform](https://nais.io/).
+//
+// Learn more about how to create and configure your applications in the [Nais documentation](https://docs.nais.io/workloads/application/).
+type VulnerabilityWorkloadTypeTeamEnvironmentWorkloadApplication struct {
+	Typename *string `json:"__typename"`
+}
+
+// GetTypename returns VulnerabilityWorkloadTypeTeamEnvironmentWorkloadApplication.Typename, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadTypeTeamEnvironmentWorkloadApplication) GetTypename() *string {
+	return v.Typename
+}
+
+// VulnerabilityWorkloadTypeTeamEnvironmentWorkloadJob includes the requested fields of the GraphQL type Job.
+type VulnerabilityWorkloadTypeTeamEnvironmentWorkloadJob struct {
+	Typename *string `json:"__typename"`
+}
+
+// GetTypename returns VulnerabilityWorkloadTypeTeamEnvironmentWorkloadJob.Typename, and is useful for accessing the field via an interface.
+func (v *VulnerabilityWorkloadTypeTeamEnvironmentWorkloadJob) GetTypename() *string {
+	return v.Typename
 }
 
 // Event time bounds.
@@ -51834,6 +52141,16 @@ func (v *__SetRoleInput) GetEmail() string { return v.Email }
 // GetRole returns __SetRoleInput.Role, and is useful for accessing the field via an interface.
 func (v *__SetRoleInput) GetRole() TeamMemberRole { return v.Role }
 
+// __SetVulnerabilitySuppressionsInput is used internally by genqlient
+type __SetVulnerabilitySuppressionsInput struct {
+	Input SetVulnerabilitySuppressionsInput `json:"input"`
+}
+
+// GetInput returns __SetVulnerabilitySuppressionsInput.Input, and is useful for accessing the field via an interface.
+func (v *__SetVulnerabilitySuppressionsInput) GetInput() SetVulnerabilitySuppressionsInput {
+	return v.Input
+}
+
 // __TailLogInput is used internally by genqlient
 type __TailLogInput struct {
 	Environment string     `json:"environment"`
@@ -52023,6 +52340,22 @@ func (v *__VulnerabilityAdvisoryWorkloadsInput) GetSuppressedFilter() *WorkloadV
 func (v *__VulnerabilityAdvisoryWorkloadsInput) GetActiveFilter() *WorkloadVulnerabilityOverviewFilter {
 	return v.ActiveFilter
 }
+
+// __VulnerabilityWorkloadTypeInput is used internally by genqlient
+type __VulnerabilityWorkloadTypeInput struct {
+	Team        string `json:"team"`
+	Environment string `json:"environment"`
+	Name        string `json:"name"`
+}
+
+// GetTeam returns __VulnerabilityWorkloadTypeInput.Team, and is useful for accessing the field via an interface.
+func (v *__VulnerabilityWorkloadTypeInput) GetTeam() string { return v.Team }
+
+// GetEnvironment returns __VulnerabilityWorkloadTypeInput.Environment, and is useful for accessing the field via an interface.
+func (v *__VulnerabilityWorkloadTypeInput) GetEnvironment() string { return v.Environment }
+
+// GetName returns __VulnerabilityWorkloadTypeInput.Name, and is useful for accessing the field via an interface.
+func (v *__VulnerabilityWorkloadTypeInput) GetName() string { return v.Name }
 
 // __WorkloadVulnerabilityFindingsInput is used internally by genqlient
 type __WorkloadVulnerabilityFindingsInput struct {
@@ -56496,6 +56829,42 @@ func SetRole(
 	return data_, err_
 }
 
+// The mutation executed by SetVulnerabilitySuppressions.
+const SetVulnerabilitySuppressions_Operation = `
+mutation SetVulnerabilitySuppressions ($input: SetVulnerabilitySuppressionsInput!) {
+	setVulnerabilitySuppressions(input: $input) {
+		suppressions {
+			reason
+		}
+	}
+}
+`
+
+func SetVulnerabilitySuppressions(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input SetVulnerabilitySuppressionsInput,
+) (data_ *SetVulnerabilitySuppressionsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "SetVulnerabilitySuppressions",
+		Query:  SetVulnerabilitySuppressions_Operation,
+		Variables: &__SetVulnerabilitySuppressionsInput{
+			Input: input,
+		},
+	}
+
+	data_ = &SetVulnerabilitySuppressionsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The subscription executed by TailLog.
 const TailLog_Operation = `
 subscription TailLog ($environment: String!, $query: String!, $limit: Int, $start: Time) {
@@ -57312,6 +57681,48 @@ func VulnerabilityAdvisoryWorkloads(
 	}
 
 	data_ = &VulnerabilityAdvisoryWorkloadsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by VulnerabilityWorkloadType.
+const VulnerabilityWorkloadType_Operation = `
+query VulnerabilityWorkloadType ($team: Slug!, $environment: String!, $name: String!) {
+	team(slug: $team) {
+		environment(name: $environment) {
+			workload(name: $name) {
+				__typename
+			}
+		}
+	}
+}
+`
+
+func VulnerabilityWorkloadType(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	team string,
+	environment string,
+	name string,
+) (data_ *VulnerabilityWorkloadTypeResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "VulnerabilityWorkloadType",
+		Query:  VulnerabilityWorkloadType_Operation,
+		Variables: &__VulnerabilityWorkloadTypeInput{
+			Team:        team,
+			Environment: environment,
+			Name:        name,
+		},
+	}
+
+	data_ = &VulnerabilityWorkloadTypeResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(
