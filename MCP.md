@@ -202,7 +202,9 @@ state in this order: `digest_unavailable`, `not_deployed`, `scan_error`,
 retain the other conditions; no ready workload can hide an unready one.
 
 Both tools only read Nais data. They do not change source, build, deploy or suppress
-findings. Require evidence and explicit approval for suppression.
+findings. Require evidence and explicit approval for suppression. With
+`include_details`, each finding has a `suppression_command`: the `nais vulnerability
+suppress` (or `unsuppress`) command a developer can run after choosing the state and reason.
 
 #### Major-version migration
 
