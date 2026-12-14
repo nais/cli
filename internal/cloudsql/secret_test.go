@@ -88,7 +88,7 @@ func TestSecretAccessAuditReason(t *testing.T) {
 			defer server.Close()
 			t.Setenv("NAIS_API_LOCAL_HOST", strings.TrimPrefix(server.URL, "http://"))
 
-			out := naistrix.NewOutputWriter(io.Discard, new(naistrix.Count))
+			out := naistrix.NewOutputWriter(io.Discard, io.Discard, new(naistrix.Count))
 			if err := tt.run(t.Context(), &flag.CloudSQL{Reason: tt.reason}, out); err == nil || !strings.Contains(err.Error(), tt.wantError) {
 				t.Errorf("error = %v, want %q", err, tt.wantError)
 			}
