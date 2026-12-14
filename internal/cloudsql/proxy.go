@@ -13,7 +13,7 @@ import (
 
 func RunProxy(ctx context.Context, appName, team, environment string, fl *flag.Proxy, out *naistrix.OutputWriter) error {
 	// Get secret values with user-provided reason (access is logged for audit purposes)
-	sv, err := GetSecretValuesWithUserReason(ctx, appName, team, environment, fl.CloudSQL, fl.Reason, out)
+	sv, err := getSecretValuesWithUserReason(ctx, appName, team, environment, "proxy", fl.Reason, out)
 	if err != nil {
 		return err
 	}
