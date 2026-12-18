@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Ensure all code is formatted"
-#MISE depends=["fmt", "fix"]
+#MISE depends=["fmt"]
 set -euo pipefail
 
 if ! git diff --exit-code --name-only; then

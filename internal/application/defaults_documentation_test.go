@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/nais/cli/internal/jekyll"
 	"github.com/nais/naistrix"
 )
 
@@ -24,7 +25,11 @@ func TestDefaultsDocumentation(t *testing.T) {
 	}
 
 	dir := t.TempDir()
-	if err := app.GenerateDocs(naistrix.GenerateDocsWithTargetDir(dir)); err != nil {
+	doc, err := app.Documentation()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := jekyll.Render(doc, dir); err != nil {
 		t.Fatal(err)
 	}
 	docs, err := os.ReadFile(filepath.Join(dir, "configuration.md"))
