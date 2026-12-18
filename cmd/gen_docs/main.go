@@ -6,23 +6,28 @@ import (
 	"os"
 
 	"github.com/nais/cli/internal/application"
-	"github.com/nais/naistrix"
+	"github.com/nais/cli/internal/jekyll"
 )
 
 func main() {
 	outputDir := flag.String("output-dir", "docs", "Directory for the Markdown export")
 	flag.Parse()
 
+	if err := generate(*outputDir); err != nil {
+		_, _ = fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	fmt.Println("Documentation generated successfully")
+}
+
+func generate(dir string) error {
 	app, _, err := application.New(os.Stdout)
 	if err != nil {
-		_, _ = fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		return err
 	}
-
-	if err := app.GenerateDocs(naistrix.GenerateDocsWithStrictMode(), naistrix.GenerateDocsWithTargetDir(*outputDir)); err != nil {
-		_, _ = fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+	doc, err := app.Documentation()
+	if err != nil {
+		return err
 	}
-
-	fmt.Println("Documentation generated successfully")
+	return jekyll.Render(doc, dir)
 }

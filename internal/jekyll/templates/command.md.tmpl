@@ -1,0 +1,59 @@
+---
+title: {{ .FullName }}
+has_toc: false
+nav_order: 2
+{{- if .Parent }}
+parent: {{ .Parent }}
+{{- end }}
+{{- if len .Commands }}
+has_children: true
+{{- end }}
+---
+# {{ .FullName }}
+```
+{{ .Synopsis }}
+```
+{{- if len .Aliases }}
+## Aliases
+{{ range .Aliases }}
+- `{{ $.AliasPrefix }}{{ . }}`
+{{- end }}
+{{- end }}
+
+{{ .Description }}
+{{- if .Wizard }}
+
+## Interactive wizard
+
+{{ .Wizard }}
+{{- end }}
+{{- if len .Commands }}
+## Available commands
+{{- range .Commands }}
+- [{{ .FullName }}]({{ .FullName | linkify }})
+{{- end }}
+{{- else }}
+{{- if len .Flags }}
+## Options
+{{- range .Flags }}
+{{ if .Shorthand }}`-{{ .Shorthand }}`, {{ end }}`--{{ .Name }}`
+: {{ .Description }}
+{{ end }}
+{{- end }}
+{{- if len .InheritedFlags }}
+## Inherited options
+{{- range .InheritedFlags }}
+{{ if .Shorthand }}`-{{ .Shorthand }}`, {{ end }}`--{{ .Name }}`
+: {{ .Description }}
+{{ end }}
+{{- end }}
+{{- if len .Examples }}
+## Examples
+~~~bash
+{{- range .Examples }}
+# {{ .Description }}
+$ {{ .Command }}
+{{ end -}}
+~~~
+{{- end }}
+{{ end }}

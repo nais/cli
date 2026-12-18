@@ -10,6 +10,11 @@ mise run generate:docs
 
 Command pages are generated into `_commands/`, a Jekyll collection displayed under the **Commands** heading in the sidebar. Configuration remains a regular page above the collection. Collection permalinks preserve the existing command URLs.
 
+`cmd/gen_docs` reads command and configuration metadata from `app.Documentation()`
+and renders the pages using the templates in `internal/jekyll/templates/`.
+
+### Preview the manual
+
 You can view the generated HTML documentation locally by using [Jekyll](https://jekyllrb.com/). When installed, run the following commands in this directory:
 
 ```bash
