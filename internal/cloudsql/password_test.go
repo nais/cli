@@ -68,10 +68,8 @@ func TestPassword(t *testing.T) {
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
 			secret := &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      secretName,
-					Namespace: namespace,
-				},
+				Name:      secretName,
+				Namespace: namespace,
 				Data: map[string][]byte{
 					"DB_HOST":     []byte("localhost"),
 					"DB_PORT":     []byte("5432"),

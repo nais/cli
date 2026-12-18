@@ -5,8 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
+	"unicode"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
@@ -54,7 +56,7 @@ func ApplyManifests(ctx context.Context, teamSlug, environmentName string, manif
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("apply failed with HTTP status %d", resp.StatusCode)
+		return nil, applyHTTPError(resp.StatusCode, resp.Body)
 	}
 
 	var applyResp ApplyResponse
@@ -63,4 +65,35 @@ func ApplyManifests(ctx context.Context, teamSlug, environmentName string, manif
 	}
 
 	return &applyResp, nil
+}
+
+func applyHTTPError(statusCode int, body io.Reader) error {
+	status := strings.TrimSpace(fmt.Sprintf("%d %s", statusCode, http.StatusText(statusCode)))
+	if summary := applyErrorSummary(body); summary != "" {
+		return fmt.Errorf("apply failed with HTTP %s: %s", status, summary)
+	}
+	return fmt.Errorf("apply failed with HTTP %s", status)
+}
+
+func applyErrorSummary(body io.Reader) string {
+	const maxBody = 4 << 10
+	data, err := io.ReadAll(io.LimitReader(body, maxBody+1))
+	if err != nil || len(data) > maxBody {
+		return ""
+	}
+	var response struct {
+		Error string `json:"error"`
+	}
+	if json.Unmarshal(data, &response) != nil {
+		return ""
+	}
+	summary, _, found := strings.Cut(response.Error, ":")
+	if !found {
+		return ""
+	}
+	summary = strings.TrimSpace(summary)
+	if strings.ContainsFunc(summary, func(r rune) bool { return !unicode.IsPrint(r) }) {
+		return ""
+	}
+	return summary
 }
