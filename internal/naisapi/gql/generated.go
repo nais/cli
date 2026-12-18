@@ -77,6 +77,8 @@ const (
 	ActivityLogActivityTypePostgresBackupCreated ActivityLogActivityType = "POSTGRES_BACKUP_CREATED"
 	// Deletion of a standalone Postgres backup was requested.
 	ActivityLogActivityTypePostgresBackupDeletionRequested ActivityLogActivityType = "POSTGRES_BACKUP_DELETION_REQUESTED"
+	// Temporary download URLs were generated for a standalone Postgres backup.
+	ActivityLogActivityTypePostgresBackupDownloadCreated ActivityLogActivityType = "POSTGRES_BACKUP_DOWNLOAD_CREATED"
 	// Reconciler enabled activity log entry.
 	ActivityLogActivityTypeReconcilerEnabled ActivityLogActivityType = "RECONCILER_ENABLED"
 	// Reconciler disabled activity log entry.
@@ -205,6 +207,7 @@ var AllActivityLogActivityType = []ActivityLogActivityType{
 	ActivityLogActivityTypePostgresDeletionRequested,
 	ActivityLogActivityTypePostgresBackupCreated,
 	ActivityLogActivityTypePostgresBackupDeletionRequested,
+	ActivityLogActivityTypePostgresBackupDownloadCreated,
 	ActivityLogActivityTypeReconcilerEnabled,
 	ActivityLogActivityTypeReconcilerDisabled,
 	ActivityLogActivityTypeReconcilerConfigured,
@@ -1333,6 +1336,113 @@ func (v *CreatePostgresBackupCreatePostgresBackupCreatePostgresBackupPayloadBack
 	retval.ErrorMessage = v.PostgresBackupFields.ErrorMessage
 	retval.TeamEnvironment = v.PostgresBackupFields.TeamEnvironment
 	return &retval, nil
+}
+
+// CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayload includes the requested fields of the GraphQL type CreatePostgresBackupDownloadPayload.
+// The GraphQL type's documentation follows.
+//
+// Temporary signed download URLs and integrity metadata for a standalone Postgres backup.
+type CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayload struct {
+	// The backup the download URLs belong to.
+	Backup CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadBackupPostgresBackup `json:"backup"`
+	// When the generated download URLs expire.
+	ExpiresAt time.Time `json:"expiresAt"`
+	// Files that make up the backup archive, including base backup files, required WAL files, and nais-backup.json.
+	Files []CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile `json:"files"`
+}
+
+// GetBackup returns CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayload.Backup, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayload) GetBackup() CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadBackupPostgresBackup {
+	return v.Backup
+}
+
+// GetExpiresAt returns CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayload.ExpiresAt, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayload) GetExpiresAt() time.Time {
+	return v.ExpiresAt
+}
+
+// GetFiles returns CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayload.Files, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayload) GetFiles() []CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile {
+	return v.Files
+}
+
+// CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadBackupPostgresBackup includes the requested fields of the GraphQL type PostgresBackup.
+// The GraphQL type's documentation follows.
+//
+// A standalone backup, independent of the source database's point-in-time recovery window.
+type CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadBackupPostgresBackup struct {
+	// Name of the backup in its team environment.
+	Name string `json:"name"`
+}
+
+// GetName returns CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadBackupPostgresBackup.Name, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadBackupPostgresBackup) GetName() string {
+	return v.Name
+}
+
+// CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile includes the requested fields of the GraphQL type PostgresBackupDownloadFile.
+// The GraphQL type's documentation follows.
+//
+// A temporary signed download URL and integrity metadata for one file in a standalone Postgres backup.
+type CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile struct {
+	// Path of the file relative to the backup archive root, e.g. `<serverName>/base/<backupID>/data.tar.gz`. Preserve this layout when restoring.
+	Key string `json:"key"`
+	// Temporary HTTPS GET URL for downloading the file directly from object storage.
+	Url string `json:"url"`
+	// Verified file size in bytes.
+	SizeBytes int `json:"sizeBytes"`
+	// Hex-encoded SHA-256 checksum of the file.
+	Sha256 string `json:"sha256"`
+}
+
+// GetKey returns CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile.Key, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile) GetKey() string {
+	return v.Key
+}
+
+// GetUrl returns CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile.Url, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile) GetUrl() string {
+	return v.Url
+}
+
+// GetSizeBytes returns CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile.SizeBytes, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile) GetSizeBytes() int {
+	return v.SizeBytes
+}
+
+// GetSha256 returns CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile.Sha256, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayloadFilesPostgresBackupDownloadFile) GetSha256() string {
+	return v.Sha256
+}
+
+// Identifies the standalone Postgres backup to generate temporary download URLs for.
+type CreatePostgresBackupDownloadInput struct {
+	// Identifies the standalone Postgres backup to generate temporary download URLs for.
+	Name string `json:"name"`
+	// Identifies the standalone Postgres backup to generate temporary download URLs for.
+	TeamSlug string `json:"teamSlug"`
+	// Identifies the standalone Postgres backup to generate temporary download URLs for.
+	EnvironmentName string `json:"environmentName"`
+}
+
+// GetName returns CreatePostgresBackupDownloadInput.Name, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadInput) GetName() string { return v.Name }
+
+// GetTeamSlug returns CreatePostgresBackupDownloadInput.TeamSlug, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadInput) GetTeamSlug() string { return v.TeamSlug }
+
+// GetEnvironmentName returns CreatePostgresBackupDownloadInput.EnvironmentName, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadInput) GetEnvironmentName() string { return v.EnvironmentName }
+
+// CreatePostgresBackupDownloadResponse is returned by CreatePostgresBackupDownload on success.
+type CreatePostgresBackupDownloadResponse struct {
+	// Generate temporary signed download URLs for the files in a completed standalone Postgres backup.
+	CreatePostgresBackupDownload CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayload `json:"createPostgresBackupDownload"`
+}
+
+// GetCreatePostgresBackupDownload returns CreatePostgresBackupDownloadResponse.CreatePostgresBackupDownload, and is useful for accessing the field via an interface.
+func (v *CreatePostgresBackupDownloadResponse) GetCreatePostgresBackupDownload() CreatePostgresBackupDownloadCreatePostgresBackupDownloadCreatePostgresBackupDownloadPayload {
+	return v.CreatePostgresBackupDownload
 }
 
 // Input for requesting a standalone Postgres backup.
@@ -50648,6 +50758,16 @@ type __CreatePostgresAccessInput struct {
 // GetInput returns __CreatePostgresAccessInput.Input, and is useful for accessing the field via an interface.
 func (v *__CreatePostgresAccessInput) GetInput() CreatePostgresAccessInput { return v.Input }
 
+// __CreatePostgresBackupDownloadInput is used internally by genqlient
+type __CreatePostgresBackupDownloadInput struct {
+	Input CreatePostgresBackupDownloadInput `json:"input"`
+}
+
+// GetInput returns __CreatePostgresBackupDownloadInput.Input, and is useful for accessing the field via an interface.
+func (v *__CreatePostgresBackupDownloadInput) GetInput() CreatePostgresBackupDownloadInput {
+	return v.Input
+}
+
 // __CreatePostgresBackupInput is used internally by genqlient
 type __CreatePostgresBackupInput struct {
 	Input CreatePostgresBackupInput `json:"input"`
@@ -52661,6 +52781,49 @@ func CreatePostgresBackup(
 	}
 
 	data_ = &CreatePostgresBackupResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The mutation executed by CreatePostgresBackupDownload.
+const CreatePostgresBackupDownload_Operation = `
+mutation CreatePostgresBackupDownload ($input: CreatePostgresBackupDownloadInput!) {
+	createPostgresBackupDownload(input: $input) {
+		backup {
+			name
+		}
+		expiresAt
+		files {
+			key
+			url
+			sizeBytes
+			sha256
+		}
+	}
+}
+`
+
+func CreatePostgresBackupDownload(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	input CreatePostgresBackupDownloadInput,
+) (data_ *CreatePostgresBackupDownloadResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "CreatePostgresBackupDownload",
+		Query:  CreatePostgresBackupDownload_Operation,
+		Variables: &__CreatePostgresBackupDownloadInput{
+			Input: input,
+		},
+	}
+
+	data_ = &CreatePostgresBackupDownloadResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

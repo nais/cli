@@ -183,6 +183,10 @@ Deletion of a standalone Postgres backup was requested.
 """
 	POSTGRES_BACKUP_DELETION_REQUESTED
 """
+Temporary download URLs were generated for a standalone Postgres backup.
+"""
+	POSTGRES_BACKUP_DOWNLOAD_CREATED
+"""
 Reconciler enabled activity log entry.
 """
 	RECONCILER_ENABLED
@@ -3158,6 +3162,42 @@ Name of the newly created PostgresAccess resource.
 Server-controlled expiry for this personal access.
 """
 	expiresAt: Time!
+}
+
+"""
+Identifies the standalone Postgres backup to generate temporary download URLs for.
+"""
+input CreatePostgresBackupDownloadInput {
+"""
+Identifies the standalone Postgres backup to generate temporary download URLs for.
+"""
+	name: String!
+"""
+Identifies the standalone Postgres backup to generate temporary download URLs for.
+"""
+	teamSlug: Slug!
+"""
+Identifies the standalone Postgres backup to generate temporary download URLs for.
+"""
+	environmentName: String!
+}
+
+"""
+Temporary signed download URLs and integrity metadata for a standalone Postgres backup.
+"""
+type CreatePostgresBackupDownloadPayload {
+"""
+The backup the download URLs belong to.
+"""
+	backup: PostgresBackup!
+"""
+When the generated download URLs expire.
+"""
+	expiresAt: Time!
+"""
+Files that make up the backup archive, including base backup files, required WAL files, and nais-backup.json.
+"""
+	files: [PostgresBackupDownloadFile!]!
 }
 
 """
@@ -6951,6 +6991,12 @@ Request a standalone backup of a Postgres database in a team environment.
 		input: CreatePostgresBackupInput!
 	): CreatePostgresBackupPayload!
 """
+Generate temporary signed download URLs for the files in a completed standalone Postgres backup.
+"""
+	createPostgresBackupDownload(
+		input: CreatePostgresBackupDownloadInput!
+	): CreatePostgresBackupDownloadPayload!
+"""
 Request deletion of a standalone backup. Cleanup is asynchronous.
 """
 	deletePostgresBackup(
@@ -8452,6 +8498,28 @@ Backups in this page.
 Backups alongside their pagination cursors.
 """
 	edges: [PostgresBackupEdge!]!
+}
+
+"""
+A temporary signed download URL and integrity metadata for one file in a standalone Postgres backup.
+"""
+type PostgresBackupDownloadFile {
+"""
+Path of the file relative to the backup archive root, e.g. `<serverName>/base/<backupID>/data.tar.gz`. Preserve this layout when restoring.
+"""
+	key: String!
+"""
+Temporary HTTPS GET URL for downloading the file directly from object storage.
+"""
+	url: String!
+"""
+Verified file size in bytes.
+"""
+	sizeBytes: Int!
+"""
+Hex-encoded SHA-256 checksum of the file.
+"""
+	sha256: String!
 }
 
 """

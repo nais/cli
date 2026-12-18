@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"regexp"
 	"slices"
 	"strings"
@@ -28,6 +29,7 @@ func backupCommand(parent *flag.Postgres) *naistrix.Command {
 			backupListCommand(parent),
 			backupCreateCommand(parent),
 			backupRestoreCommand(parent),
+			backupDownloadCommand(parent),
 			backupDeleteCommand(parent),
 		},
 	}
@@ -203,6 +205,79 @@ func backupRestoreCommand(parent *flag.Postgres) *naistrix.Command {
 	}
 }
 
+func backupDownloadCommand(parent *flag.Postgres) *naistrix.Command {
+	f := &flag.BackupDownload{Postgres: parent}
+	return &naistrix.Command{
+		Name: "download", Title: "Download a standalone Postgres backup.", Flags: f,
+		Description: "Download every file in a completed standalone backup directly from object storage, " +
+			"preserving the archive layout (base backup, required WAL and nais-backup.json). " +
+			"Each file's size and SHA-256 checksum are verified before it is kept. " +
+			"Files already present with the right checksum are skipped, so an interrupted download can be resumed by running the command again. " +
+			"With --output json, the signed URLs and checksums are printed instead, for copying the backup with your own tools. " +
+			"The URLs are valid for one hour and every request is recorded in the team's activity log.",
+		Args: []naistrix.Argument{{Name: "backup", Prompt: "Select a completed backup to download", ChoicesFunc: backupNameChoices(parent, true)}},
+		Examples: []naistrix.CommandExample{
+			{Description: "Download a backup to ./my-backup.", Command: "my-backup -t my-team -e dev-gcp"},
+			{Description: "Download a backup to a chosen directory.", Command: "my-backup -t my-team -e dev-gcp --dir /backups/my-backup"},
+			{Description: "Print signed URLs and checksums without downloading.", Command: "my-backup -t my-team -e dev-gcp -o json"},
+		},
+		ValidateFlagsFunc: naistrix.ValidateFlagsFuncs(validation.RequireTeamFlag(f), func(context.Context) error {
+			if f.Output != "" && f.Output != "json" {
+				return fmt.Errorf("--output must be json")
+			}
+			return nil
+		}),
+		RunFunc: func(ctx context.Context, args *naistrix.Arguments, out *naistrix.OutputWriter) error {
+			name := args.Get("backup")
+			env, err := resolveBackupEnvironment(ctx, f.Team, name, string(f.Environment))
+			if err != nil {
+				return err
+			}
+			download, err := postgres.CreateBackupDownload(ctx, f.Team, env, name)
+			if err != nil {
+				return err
+			}
+			if f.Output == "json" {
+				return out.JSON(output.JSONWithPrettyOutput()).Render(download)
+			}
+
+			dir := f.Dir
+			if dir == "" {
+				dir = name
+			}
+			var total int64
+			for _, file := range download.Files {
+				total += file.SizeBytes
+			}
+			rows := instanceTarget(name, f.Team, env)
+			rows = append(rows,
+				[]string{"Directory", dir},
+				[]string{"Files", fmt.Sprintf("%d (%s)", len(download.Files), formatByteCount(total))},
+			)
+			out.Infoln("Downloading backup:")
+			if err := out.Table(output.TableWithMargins()).Render(rows); err != nil {
+				return err
+			}
+
+			var downloaded, skipped int
+			err = postgres.DownloadBackupFiles(ctx, &http.Client{}, dir, download.Files, func(r postgres.BackupFileResult) {
+				if r.Skipped {
+					skipped++
+					out.Printf("Already present  %s\n", r.File.Key)
+					return
+				}
+				downloaded++
+				out.Printf("Downloaded       %s (%s)\n", r.File.Key, formatByteCount(r.File.SizeBytes))
+			})
+			if err != nil {
+				return err
+			}
+			out.Printf("Downloaded %d files and verified %d already present files in %s.\n", downloaded, skipped, dir)
+			return nil
+		},
+	}
+}
+
 func backupDeleteCommand(parent *flag.Postgres) *naistrix.Command {
 	f := &flag.BackupDelete{Postgres: parent}
 	return &naistrix.Command{
@@ -351,13 +426,17 @@ func formatBackupSize(size *int) string {
 	if size == nil {
 		return "-"
 	}
-	value, units := float64(*size), []string{"B", "KiB", "MiB", "GiB", "TiB"}
+	return formatByteCount(int64(*size))
+}
+
+func formatByteCount(size int64) string {
+	value, units := float64(size), []string{"B", "KiB", "MiB", "GiB", "TiB"}
 	i := 0
 	for ; value >= 1024 && i < len(units)-1; i++ {
 		value /= 1024
 	}
 	if i == 0 {
-		return fmt.Sprintf("%d B", *size)
+		return fmt.Sprintf("%d B", size)
 	}
 	return fmt.Sprintf("%.1f %s", value, units[i])
 }
