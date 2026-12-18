@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-#MISE description="Format go files using gofumpt"
-#MISE wait_for=["fix"]
+#MISE description="Apply go fix and format all Go code using gofumpt"
+#MISE depends=["fix"]
 
 set -euo pipefail
 
