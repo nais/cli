@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 
@@ -54,7 +55,14 @@ func ApplyManifests(ctx context.Context, teamSlug, environmentName string, manif
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("apply failed with HTTP status %d", resp.StatusCode)
+		body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
+		if err != nil {
+			return nil, fmt.Errorf("apply failed with HTTP %s (reading response body: %w)", resp.Status, err)
+		}
+		if detail := strings.TrimSpace(string(body)); detail != "" {
+			return nil, fmt.Errorf("apply failed with HTTP %s: %s", resp.Status, detail)
+		}
+		return nil, fmt.Errorf("apply failed with HTTP %s", resp.Status)
 	}
 
 	var applyResp ApplyResponse
