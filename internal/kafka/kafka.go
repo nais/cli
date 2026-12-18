@@ -228,12 +228,10 @@ func GetTeamKafkaTopicGrants(ctx context.Context, teamSlug string, environmentNa
 	for _, topic := range resp.Team.KafkaTopics.Nodes {
 		for _, grant := range topic.Acl.Nodes {
 			ret = append(ret, TopicGrant{
-				TopicName: topic.Name,
-				Grant: Grant{
-					WorkloadName: grant.WorkloadName,
-					TeamName:     grant.TeamName,
-					Access:       string(grant.Access),
-				},
+				TopicName:    topic.Name,
+				WorkloadName: grant.WorkloadName,
+				TeamName:     grant.TeamName,
+				Access:       string(grant.Access),
 			})
 		}
 	}

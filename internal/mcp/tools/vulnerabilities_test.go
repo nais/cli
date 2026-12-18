@@ -71,12 +71,10 @@ func TestWorkloadVulnerabilityReportFilters(t *testing.T) {
 				return findingReportTestPage(node, []any{}, false, nil), nil
 			})
 			report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
-				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "application"},
-				FindingFilters: vulnerability.FindingFilters{
-					Suppressed: suppressed, Severities: []string{"critical", "high"},
-					Package: "pkg:npm/example", PackageType: "npm", OnlyWithFix: true, OnlyKnownExploited: true,
-					Labels: []string{"app=example"},
-				},
+				Team: "nais", Name: "oracleverk", Kind: "application",
+				Suppressed: suppressed, Severities: []string{"critical", "high"},
+				Package: "pkg:npm/example", PackageType: "npm", OnlyWithFix: true, OnlyKnownExploited: true,
+				Labels: []string{"app=example"},
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -247,7 +245,7 @@ func TestWorkloadVulnerabilityReport(t *testing.T) {
 		return findingReportTestPage(dev, []any{findingReportTestFinding(dev, "CVE-2", stdlib, nil, nil), unknown}, false, nil), nil
 	})
 	report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
-		VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "application"}, IncludeDetails: true,
+		Team: "nais", Name: "oracleverk", Kind: "application", IncludeDetails: true,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -345,9 +343,7 @@ func TestWorkloadVulnerabilityReportImageGrouping(t *testing.T) {
 				return findingReportTestPage(node, []any{}, false, nil), nil
 			})
 			report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
-				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{
-					Team: "nais", Name: "oracleverk", Kind: "job", Environments: []string{"dev-gcp", "prod-gcp"},
-				},
+				Team: "nais", Name: "oracleverk", Kind: "job", Environments: []string{"dev-gcp", "prod-gcp"},
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -399,7 +395,7 @@ func TestWorkloadVulnerabilityReportCoverageFallbacks(t *testing.T) {
 				return findingReportTestPage(node, []any{finding}, false, nil), nil
 			})
 			report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
-				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "job"}, IncludeDetails: true,
+				Team: "nais", Name: "oracleverk", Kind: "job", IncludeDetails: true,
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -480,7 +476,7 @@ func TestWorkloadVulnerabilityReportTagMoves(t *testing.T) {
 				return findingReportTestPage(node, findings, next, cursor), nil
 			})
 			report, err := getWorkloadVulnerabilityReport(t.Context(), client, GetWorkloadVulnerabilityReportInput{
-				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "job"}, IncludeDetails: true,
+				Team: "nais", Name: "oracleverk", Kind: "job", IncludeDetails: true,
 			})
 			if tt.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || report.Complete {
@@ -546,7 +542,7 @@ func TestWorkloadVulnerabilityReportFailures(t *testing.T) {
 				next := vars.After == nil && (failure == "later findings error" || failure == "image changed on empty page")
 				return findingReportTestPage(dev, []any{finding}, next, new("page-2")), nil
 			})
-			args := GetWorkloadVulnerabilityReportInput{VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk"}}
+			args := GetWorkloadVulnerabilityReportInput{Team: "nais", Name: "oracleverk"}
 			if failure == "missing environment" {
 				args.Environments = []string{"prod-gcp"}
 			}
@@ -603,9 +599,7 @@ func TestWorkloadVulnerabilityStatus(t *testing.T) {
 				return map[string]any{"team": map[string]any{"jobs": reportTestConnection([]any{node, prod}, false, nil)}}, nil
 			})
 			report, err := getWorkloadVulnerabilityStatus(t.Context(), client, GetWorkloadVulnerabilityStatusInput{
-				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{
-					Team: "nais", Name: "oracleverk", Kind: "job", Environments: []string{"dev-gcp", "prod-gcp"},
-				},
+				Team: "nais", Name: "oracleverk", Kind: "job", Environments: []string{"dev-gcp", "prod-gcp"},
 				ExpectedDigest: *digest,
 			})
 			if err != nil {
@@ -655,8 +649,8 @@ func TestVulnerabilityStatusUsesLatestCoverage(t *testing.T) {
 		return map[string]any{"team": map[string]any{"applications": reportTestConnection([]any{prod}, false, nil)}}, nil
 	})
 	status, err := getWorkloadVulnerabilityStatus(t.Context(), client, GetWorkloadVulnerabilityStatusInput{
-		VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "application"},
-		ExpectedDigest:              "sha256:image",
+		Team: "nais", Name: "oracleverk", Kind: "application",
+		ExpectedDigest: "sha256:image",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -688,8 +682,8 @@ func TestVulnerabilityStatusFailsWithoutPartialSuccess(t *testing.T) {
 				return response, nil
 			})
 			status, err := getWorkloadVulnerabilityStatus(t.Context(), client, GetWorkloadVulnerabilityStatusInput{
-				VulnerabilityWorkloadTarget: VulnerabilityWorkloadTarget{Team: "nais", Name: "oracleverk", Kind: "job"},
-				ExpectedDigest:              "sha256:image",
+				Team: "nais", Name: "oracleverk", Kind: "job",
+				ExpectedDigest: "sha256:image",
 			})
 			if err == nil || status.Verified || len(status.Images) != 0 {
 				t.Fatalf("expected error without partial status for %s: status=%+v err=%v", failure, status, err)

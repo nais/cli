@@ -1,6 +1,6 @@
 module github.com/nais/cli
 
-go 1.27
+go 1.27.5
 
 tool (
 	github.com/Khan/genqlient
