@@ -5,7 +5,9 @@ import (
 	"time"
 
 	"github.com/nais/cli/internal/flags"
+	"github.com/nais/cli/internal/job"
 	"github.com/nais/cli/internal/labels"
+	"github.com/nais/cli/internal/validation"
 	"github.com/nais/naistrix"
 )
 
@@ -65,7 +67,31 @@ type RunList struct {
 
 type RunStatus struct {
 	*Job
-	Output Output `name:"output" short:"o" usage:"Format output (table or json)."`
+	RunName runName `name:"run-name" usage:"Name of the job run to inspect. Defaults to the latest run."`
+	Output  Output  `name:"output" short:"o" usage:"Format output (table or json)."`
+}
+
+type runName string
+
+func (*runName) AutoComplete(ctx context.Context, args *naistrix.Arguments, _ string, flags any) ([]string, string) {
+	if args.Len() == 0 {
+		return nil, "Provide a job name to list recent runs."
+	}
+	f, ok := flags.(*RunStatus)
+	if !ok {
+		return nil, ""
+	}
+	if err := validation.RequireTeamFlag(f)(ctx); err != nil {
+		return nil, err.Error()
+	}
+	if err := validation.RequireEnvironmentFlag(f)(ctx); err != nil {
+		return nil, err.Error()
+	}
+	names, err := job.RecentRunNames(ctx, f.Team, string(f.Environment), args.Get("job"))
+	if err != nil {
+		return nil, "Unable to fetch job runs: " + err.Error()
+	}
+	return names, "Select a recent job run."
 }
 
 type Log struct {
