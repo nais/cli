@@ -22,7 +22,9 @@ func runStatus(parentFlags *flag.Job) *naistrix.Command {
 		Description: "Shows the outcome and observed instances for a job run. Pass a job name and optionally a run name. If the run name is omitted, the latest run in the API's ordering is shown.",
 		// Naistrix doesn't support optional positional arguments. Use a single
 		// repeatable argument and enforce the two-position limit ourselves.
-		Args:                   []naistrix.Argument{{Name: "job", Repeatable: true}},
+		Args: []naistrix.Argument{
+			{Name: "job", Description: "Job name, optionally followed by a run name", Repeatable: true},
+		},
 		DisableArgumentPrompts: true,
 		Flags:                  flags,
 		ValidateFlagsFunc:      validation.RequireEnvironmentFlag(flags),

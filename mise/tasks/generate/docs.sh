@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
-#MISE description="Generate Markdown docs (cli.nais.io)"
+#MISE description="Generate the CLI documentation archive"
+#USAGE flag "--output-dir <dir>" help="Destination directory" default="dist"
 set -euo pipefail
 
-mkdir -p "$MISE_PROJECT_ROOT/docs/_commands"
-rm -f "$MISE_PROJECT_ROOT"/docs/nais_*.md "$MISE_PROJECT_ROOT"/docs/_commands/nais_*.md "$MISE_PROJECT_ROOT"/docs/configuration.md || true
-go run ./cmd/gen_docs -output-dir "$MISE_PROJECT_ROOT/docs"
-mv "$MISE_PROJECT_ROOT"/docs/nais_*.md "$MISE_PROJECT_ROOT/docs/_commands/"
+output_dir="${usage_output_dir:?}"
+mkdir -p "$output_dir"
+work=$(mktemp -d "$output_dir/.cli-docs.XXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+
+go run ./cmd/gen_docs -format json -output-dir "$work"
+cp docs/_index.md docs/_configuration.md "$work/"
+tar -czf "$work/cli-docs.tar.gz" -C "$work" cli.json _index.md _configuration.md
+mv "$work/cli-docs.tar.gz" "$output_dir/cli-docs.tar.gz"
