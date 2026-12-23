@@ -11,7 +11,7 @@ concurrency:
 permissions:
   contents: read
 env:
-  PRE_RELEASE: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'pre-release') && 'true' || 'false' }}
+  PRE_RELEASE: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'pre-release') }}
 jobs:
   release-info:
     runs-on: ubuntu-26.04
@@ -123,8 +123,11 @@ jobs:
         with:
           merge-multiple: true
           path: release_artifacts
+      - name: Archive CLI documentation sources
+        if: github.ref == 'refs/heads/main' && needs.release-info.outputs.pre_release != 'true'
+        continue-on-error: true
+        run: mise run generate:docs --output-dir release_artifacts
       - run: mise run ci:generate-checksums ./release_artifacts/ > ./release_artifacts/checksums.txt
-      # TODO: revert to v2 when outputs.assets outputs tagged urls instead of untagged ones
       - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # ratchet:softprops/action-gh-release@v3.0.3
         id: release
         with:

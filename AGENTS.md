@@ -23,7 +23,8 @@ See `MCP.md` for documentation on the Nais MCP server, which lets AI agents inte
 | Run all checks | `mise run check` |
 | Static analysis | `mise run check:staticcheck` |
 | Generate GraphQL | `mise run generate:graphql` |
-| Generate documentation | `mise run generate:docs` |
+| Generate documentation archive | `mise run generate:docs` |
+| Generate Jekyll Markdown | `mise run generate:docs-jekyll` |
 | Serve documentation locally | `mise run docs` |
 | Update schema (local API) | `mise run update:graphql-schema:local` |
 | Update schema (live API) | `mise run update:graphql-schema:live` |
@@ -64,8 +65,9 @@ mise run build
 - Naistrix provides the command tree through `app.Documentation()`. `cmd/gen_docs` renders Markdown using `internal/jekyll`. Jekyll builds the manual using the Just the Docs theme. See `docs/README.md` for local setup.
 - Edit command titles, descriptions, flag help, and examples in the Go source, not in generated Markdown.
 - Register defaults key documentation with `naistrix.ApplicationWithDefaultsDocumentation` in `internal/application/application.go`. Keep `Title` short (aim for 80 visible characters or fewer) and use `Description` for detailed guidance and examples, using `heredoc.Doc` for multiline prose.
-- Run `mise run generate:docs` after changing documentation in Go. Command pages are moved into the generated `docs/_commands/` collection, while `docs/configuration.md` remains a regular page. Both are ignored by Git.
-- `mise run docs` generates the documentation once and starts Jekyll with browser live reload. Go source changes require rerunning `mise run generate:docs`; there is no Go source watcher.
+- Run `mise run generate:docs` to package the JSON export and hand-written Markdown in `dist/cli-docs.tar.gz`.
+- Run `mise run generate:docs-jekyll` after changing documentation in Go. Command pages are moved into the generated `docs/_commands/` collection, while `docs/configuration.md` remains a regular page. Both are ignored by Git.
+- `mise run docs` generates the documentation once and starts Jekyll with browser live reload. Go source changes require rerunning `mise run generate:docs-jekyll`; there is no Go source watcher.
 
 ## Telemetry
 

@@ -38,7 +38,8 @@ func setRole(parentFlags *flag.Member) *naistrix.Command {
 				ChoicesCaseInsensitive: true,
 			},
 			{
-				Name: "member",
+				Name:        "member",
+				Description: "Email address of the team member who gets the role",
 				PromptFunc: func(_ context.Context, args *naistrix.Arguments) (string, error) {
 					return fmt.Sprintf("Member of %q to assign the %q role to", flags.Team, args.Get("role")), nil
 				},

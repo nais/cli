@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Generate and serve the docs locally using Jekyll"
-#MISE depends=["generate:docs"]
+#MISE depends=["generate:docs-jekyll"]
 set -euo pipefail
 
 if ! command -v bundle &>/dev/null; then
