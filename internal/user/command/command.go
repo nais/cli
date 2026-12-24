@@ -9,8 +9,8 @@ import (
 func Users(parentFlags *flags.GlobalFlags) *naistrix.Command {
 	f := &flag.Users{GlobalFlags: parentFlags}
 	return &naistrix.Command{
-		Name:        "users",
-		Aliases:     []string{"user"},
+		Name:        "user",
+		Aliases:     []string{"users"},
 		Title:       "View Nais users.",
 		Description: "Commands for listing users on the Nais platform.",
 		StickyFlags: f,

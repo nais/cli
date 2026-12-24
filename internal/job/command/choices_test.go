@@ -18,7 +18,7 @@ import (
 )
 
 func TestMigratedJobCommandsUseNameChoices(t *testing.T) {
-	for _, action := range []string{"activity", "issues", "log"} {
+	for _, action := range []string{"activity", "issue", "log"} {
 		t.Run(action, func(t *testing.T) {
 			for _, tt := range []struct {
 				name, value, wantError string

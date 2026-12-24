@@ -12,7 +12,8 @@ import (
 func usersCommand(parentFlags *flag.CloudSQL) *naistrix.Command {
 	flags := &flag.User{CloudSQL: parentFlags}
 	return &naistrix.Command{
-		Name:              "users",
+		Name:              "user",
+		Aliases:           []string{"users"},
 		Title:             "Manage users in your SQL instance.",
 		Description:       "Commands for adding, listing, and dropping users in a Cloud SQL instance.",
 		StickyFlags:       flags,

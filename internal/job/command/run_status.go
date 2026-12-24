@@ -48,7 +48,7 @@ func renderRunStatus(out *naistrix.OutputWriter, status *job.RunStatus, team str
 	}
 	if len(status.Instances) == 0 {
 		out.Println("No instances observed for this run.")
-		out.Printf("Check workload history: nais job events %s -t %s -e %s\n", status.Job, team, status.Environment)
+		out.Printf("Check workload history: nais job event %s -t %s -e %s\n", status.Job, team, status.Environment)
 		return nil
 	}
 

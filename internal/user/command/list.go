@@ -14,7 +14,7 @@ func list(parentFlags *flag.Users) *naistrix.Command {
 	return &naistrix.Command{
 		Name:        "list",
 		Title:       "List Nais users.",
-		Description: "List Nais users with their name, email, source, and global admin status. Use <info>--source</info> to include only users from the specified sources. Without it, users with no recorded source are included. To list members of a specific team instead, use <info>nais members list --team <team></info>.",
+		Description: "List Nais users with their name, email, source, and global admin status. Use <info>--source</info> to include only users from the specified sources. Without it, users with no recorded source are included. To list members of a specific team instead, use <info>nais member list --team TEAM</info>.",
 		Flags:       flags,
 		RunFunc: func(ctx context.Context, _ *naistrix.Arguments, out *naistrix.OutputWriter) error {
 			filter, err := flags.Filter()

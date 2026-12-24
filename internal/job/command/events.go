@@ -14,9 +14,10 @@ import (
 func jobEvents(parentFlags *flag.Job) *naistrix.Command {
 	flags := &flag.Events{Job: parentFlags, Limit: events.DefaultEventLimit}
 	return &naistrix.Command{
-		Name:        "events",
+		Name:        "event",
+		Aliases:     []string{"events"},
 		Title:       "Show recent events for a job.",
-		Description: "Shows workload warnings and restarts, newest first. Events are retained for 30 days and can span multiple job runs. Use job issues for active issues or job activity for the audit log.",
+		Description: "Shows workload warnings and restarts, newest first. Events are retained for 30 days and can span multiple job runs. Use job issue for active issues or job activity for the audit log.",
 		Args: []naistrix.Argument{
 			{Name: "name", Prompt: "Name of the job"},
 		},

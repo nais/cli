@@ -17,9 +17,9 @@ const (
 	ReasonPasswordRotate = cloudSQLCommandPrefix + "password rotate: Rotating database password"
 	ReasonPrepareAccess  = cloudSQLCommandPrefix + "prepare: Preparing database for IAM user access"
 	ReasonRevokeAccess   = cloudSQLCommandPrefix + "revoke: Revoking IAM user access from database"
-	ReasonListUsers      = cloudSQLCommandPrefix + "users list: Listing database users"
-	ReasonAddUser        = cloudSQLCommandPrefix + "users add: Adding database user"
-	ReasonDropUser       = cloudSQLCommandPrefix + "users drop: Dropping database user"
+	ReasonListUsers      = cloudSQLCommandPrefix + "user list: Listing database users"
+	ReasonAddUser        = cloudSQLCommandPrefix + "user add: Adding database user"
+	ReasonDropUser       = cloudSQLCommandPrefix + "user drop: Dropping database user"
 	ReasonEnableAudit    = cloudSQLCommandPrefix + "enable-audit: Enabling audit logging"
 	ReasonVerifyAudit    = cloudSQLCommandPrefix + "verify-audit: Verifying audit configuration"
 )

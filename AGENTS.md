@@ -56,6 +56,7 @@ mise run build
 ## Key Conventions
 
 - **Command structure**: Commands are generally grouped by domain under `internal/<domain>/command/`, with individual commands in separate files
+- **Resource names**: Use singular nouns for resource groups and executable resource commands, including nested commands. Keep plural forms as aliases. Use the singular form in help and examples, such as `issue list`, `app issue` and `job event`.
 - **Formatting**: `gofumpt`
 - **Test assertions**: Use plain Go checks and the standard `testing` package (`t.Errorf` or `t.Fatalf`). Avoid assertion libraries such as Testify's `assert` and `require`.
 - **Commit messages**: Conventional Commits (see `script/semantic-commit-hook.sh`)

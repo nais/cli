@@ -30,7 +30,7 @@ func TestPostgresCommandMigration(t *testing.T) {
 		{
 			name: "Cloud SQL remains available",
 			args: []string{"cloudsql", "--help"},
-			want: []string{"Manage Google Cloud SQL instances.", "password", "users"},
+			want: []string{"Manage Google Cloud SQL instances.", "password", "user "},
 		},
 		{
 			name:     "alpha postgres is removed",
