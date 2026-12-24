@@ -202,7 +202,7 @@ func TestRender_ParentCommand(t *testing.T) {
 			t.Errorf("expected heading %q, got\n%s", heading, content)
 		}
 	}
-	if contains := "myapp auth <command>"; !strings.Contains(content, contains) {
+	if contains := "myapp auth COMMAND"; !strings.Contains(content, contains) {
 		t.Errorf("expected file to contain %q, got\n%s", contains, content)
 	}
 
