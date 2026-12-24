@@ -144,12 +144,12 @@ func TestRender_DefaultsFormatting(t *testing.T) {
 				t.Fatal(err)
 			}
 			for suffix, want := range map[string]string{
-				"":          "Use `" + commandName + " describe <key>`",
-				"_set":      "Set `<key>` to `<value>`",
-				"_get":      "for each `<key>`",
+				"":          "Use `" + commandName + " describe KEY`",
+				"_set":      "Set `KEY` to `VALUE`",
+				"_get":      "for each `KEY`",
 				"_list":     "**Configured values reflect only the configuration file, not environment overrides or built-in flag defaults.**",
-				"_describe": "configuration key `<key>`.",
-				"_unset":    "Remove each `<key>`",
+				"_describe": "configuration key `KEY`.",
+				"_unset":    "Remove each `KEY`",
 			} {
 				content := readFile(t, filepath.Join(dir, "myapp_"+commandName+suffix+".md"))
 				if !strings.Contains(content, want) {
