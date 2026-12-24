@@ -21,16 +21,16 @@ func TestMigratedApplicationCommandsUseNameChoices(t *testing.T) {
 	for _, path := range [][]string{
 		{"activity"},
 		{"env"},
-		{"files"},
-		{"issues"},
+		{"file"},
+		{"issue"},
 		{"log"},
 		{"delete"},
 		{"stop"},
 		{"set", "env"},
 		{"set", "image"},
 		{"set", "replicas"},
-		{"labels", "list"},
-		{"labels", "set"},
+		{"label", "list"},
+		{"label", "set"},
 	} {
 		t.Run(strings.Join(path, " "), func(t *testing.T) {
 			for _, tt := range []struct {
@@ -49,7 +49,7 @@ func TestMigratedApplicationCommandsUseNameChoices(t *testing.T) {
 				{name: "inverted range rejected", value: "orders", replicaFlags: []string{"--min=5", "--max=2"}, wantError: "--min (5) cannot be greater than --max (2)"},
 				{name: "completion validates replica range", completion: true, replicaFlags: []string{"--min=5", "--max=2"}, wantError: "--min (5) cannot be greater than --max (2)"},
 			} {
-				setLabels := slices.Equal(path, []string{"labels", "set"})
+				setLabels := slices.Equal(path, []string{"label", "set"})
 				setReplicas := slices.Equal(path, []string{"set", "replicas"})
 				if tt.omitLabels && !setLabels {
 					continue

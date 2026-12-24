@@ -13,9 +13,10 @@ import (
 func appEvents(parentFlags *flag.App) *naistrix.Command {
 	flags := &flag.Events{App: parentFlags, Limit: events.DefaultEventLimit}
 	return &naistrix.Command{
-		Name:        "events",
+		Name:        "event",
+		Aliases:     []string{"events"},
 		Title:       "Show recent events for an application.",
-		Description: "Shows workload warnings, restarts, and successful rescaling, newest first. Events are retained for 30 days. Use app issues for active issues or app activity for the audit log.",
+		Description: "Shows workload warnings, restarts, and successful rescaling, newest first. Events are retained for 30 days. Use app issue for active issues or app activity for the audit log.",
 		Args: []naistrix.Argument{
 			{Name: "name", Prompt: "Name of the application"},
 		},

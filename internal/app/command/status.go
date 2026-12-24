@@ -54,7 +54,7 @@ func renderStatus(out *naistrix.OutputWriter, status *app.InstanceGroupStatus) e
 		switch rollout.Reason {
 		case gql.ApplicationRolloutStuckReasonInstanceCreationFailed:
 			out.Warnf("Rollout stuck — instance creation failed: %s\n", rollout.Message)
-			out.Println("  Check nais app events for details.")
+			out.Println("  Check nais app event for details.")
 		case gql.ApplicationRolloutStuckReasonTimedOut:
 			out.Warnf("Rollout stuck — timed out: %s\n", rollout.Message)
 			if len(status.Groups) > 1 {

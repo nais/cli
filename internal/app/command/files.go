@@ -15,7 +15,8 @@ func files(parentFlags *flag.App) *naistrix.Command {
 	}
 
 	return &naistrix.Command{
-		Name:        "files",
+		Name:        "file",
+		Aliases:     []string{"files"},
 		Title:       "Show mounted files for an application.",
 		Description: "Lists all files mounted into the application from Secrets and Configs, with their paths and sources. Use 'nais secret get <name> --with-values' to inspect secret contents.",
 		Args: []naistrix.Argument{
