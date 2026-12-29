@@ -202,7 +202,7 @@ jobs:
         if: steps.import.outputs.changed == 'true'
         id: docs-token
         with:
-          app-id: ${{ secrets.NAIS_APP_ID }}
+          client-id: Iv1.24779c82c432cdcb # https://github.com/apps/nais-team-app
           private-key: ${{ secrets.NAIS_APP_PRIVATE_KEY }}
           repositories: doc
           permission-contents: write
@@ -219,7 +219,8 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "docs: update CLI reference to $RELEASE_TAG" \
+          git commit --author "$GITHUB_ACTOR <$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.github.com>" \
+            -m "docs: update CLI reference to $RELEASE_TAG" \
             -m "https://github.com/nais/cli/releases/tag/$RELEASE_TAG"
           GH_TOKEN="$DOCS_TOKEN" git -c credential.helper='!gh auth git-credential' push origin HEAD:main
   release-gar:
