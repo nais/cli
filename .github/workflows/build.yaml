@@ -153,6 +153,75 @@ jobs:
       - run: |
           echo "## :rocket: Release v${{ needs.release-info.outputs.version }}" >> $GITHUB_STEP_SUMMARY
           echo "A new release is available over at https://github.com/${{ github.repository }}/releases/tag/v${{ needs.release-info.outputs.version }}." >> $GITHUB_STEP_SUMMARY
+  publish-docs:
+    name: Publish CLI reference to nais/doc
+    needs: [release-info, release-github]
+    if: github.repository == 'nais/cli' && github.ref == 'refs/heads/main' && needs.release-info.outputs.pre_release != 'true'
+    continue-on-error: true
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    concurrency:
+      group: publish-cli-reference
+      cancel-in-progress: false
+    env:
+      RELEASE_TAG: v${{ needs.release-info.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
+        with:
+          repository: nais/doc
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # ratchet:jdx/mise-action@v4
+        with:
+          install_args: node pnpm
+      - name: Import the published documentation archive
+        id: import
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive=$(mktemp -d)
+          gh release download "$RELEASE_TAG" --repo nais/cli --dir "$archive" \
+            --pattern cli-docs.tar.gz --pattern checksums.txt
+          (
+            cd "$archive"
+            awk '$2 == "./release_artifacts/cli-docs.tar.gz" {print $1 "  cli-docs.tar.gz"}' checksums.txt | sha256sum --check -
+            tar -xzf cli-docs.tar.gz cli.json _index.md _configuration.md
+          )
+          node svdoc/scripts/import-cli-reference.mjs "$archive/cli.json" "$RELEASE_TAG" "$archive"
+          git add -A -- docs/operate/cli/README.md docs/operate/cli/configuration.md ':(glob)docs/operate/cli/reference/**/*.md'
+          if git diff --cached --quiet; then
+            echo "CLI reference is already up to date."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate the updated documentation
+        if: steps.import.outputs.changed == 'true'
+        run: mise run build nav
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # ratchet:actions/create-github-app-token@v3.5.0
+        if: steps.import.outputs.changed == 'true'
+        id: docs-token
+        with:
+          app-id: ${{ secrets.NAIS_APP_ID }}
+          private-key: ${{ secrets.NAIS_APP_PRIVATE_KEY }}
+          repositories: doc
+          permission-contents: write
+      - name: Commit the latest stable CLI reference
+        if: steps.import.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOCS_TOKEN: ${{ steps.docs-token.outputs.token }}
+        run: |
+          latest=$(gh release view --repo nais/cli --json tagName --jq .tagName)
+          if [[ "$latest" != "$RELEASE_TAG" ]]; then
+            echo "Skipping $RELEASE_TAG because the latest release is $latest."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "docs: update CLI reference to $RELEASE_TAG" \
+            -m "https://github.com/nais/cli/releases/tag/$RELEASE_TAG"
+          GH_TOKEN="$DOCS_TOKEN" git -c credential.helper='!gh auth git-credential' push origin HEAD:main
   release-gar:
     if: github.ref == 'refs/heads/main' && needs.release-info.outputs.pre_release != 'true'
     needs: [release-info, release-github]
